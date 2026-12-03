@@ -1,41 +1,259 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# NOVA Game - Codex Project Instructions
 
-## Expo has changed — do not trust your training data
+## 1. Project Overview
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+Project name: NOVA Game
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Project type: Children's Augmented Reality mobile game.
 
-## Commands
+Main objective:
+Develop an interactive AR game for children using React Native and Expo.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+The game includes:
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+- Interactive balloon gameplay.
+- Microphone-based blowing detection.
+- Gyroscope-based balloon direction control.
+- Balloon physics and movement.
+- Augmented reality interaction.
+- Child-friendly user interface.
 
-Run lint and typecheck before declaring any task done.
+## 2. Technology Stack
 
-## Navigation & Routing
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- Zustand for global state when needed
+- Expo Audio for microphone input
+- Expo Sensors for device motion
+- React Native StyleSheet for styling
+- Jest for unit testing
+- React Native Testing Library for component testing
+- ESLint for code quality
+- Prettier for formatting
+- GitHub Actions for CI
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+Do not introduce additional dependencies without
+checking whether they are necessary and Expo-compatible.
 
-## Building with EAS
+## 3. Project Architecture
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+Use a feature-based architecture.
 
-## Rules
+Main feature directory:
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+src/features/nova-game/
+
+Expected structure:
+
+src/
+app/
+components/
+common/
+layout/
+features/
+nova-game/
+components/
+hooks/
+physics/
+services/
+types/
+hooks/
+store/
+theme/
+constants/
+types/
+utils/
+
+Important:
+
+- The project feature name is nova-game.
+- Do not use balloon-game as the feature directory.
+- Keep physics logic inside the physics directory.
+- Keep reusable components outside feature-specific folders.
+- Keep application screens separate from business logic.
+
+## 4. Coding Standards
+
+- Use TypeScript for all application code.
+- Prefer functional React components.
+- Use explicit interfaces and types.
+- Avoid the any type.
+- Use meaningful variable and function names.
+- Follow ESLint rules.
+- Follow Prettier formatting.
+- Use React Native StyleSheet for component styling.
+- Avoid duplicated code.
+- Keep components small and reusable.
+- Separate UI, business logic and services.
+- Handle errors explicitly.
+- Avoid unnecessary dependencies.
+- Write human-readable, maintainable code.
+
+## 5. Game Logic
+
+### Microphone / Blow Detection
+
+Use Expo Audio to capture microphone input.
+
+The intended functionality:
+
+- Capture microphone audio locally.
+- Calculate RMS audio intensity.
+- Apply noise filtering and smoothing.
+- Distinguish blowing from ordinary background sound.
+- Normalize blowing intensity between 0 and 1.
+- Send the result to the balloon physics engine.
+
+Important:
+RMS measures sound intensity, not actual airflow.
+Do not treat every loud sound as blowing.
+
+Do not upload or store children's microphone recordings.
+
+### Balloon Physics
+
+Physics implementation path:
+
+src/features/nova-game/physics/novaPhysics.ts
+
+Use this module for balloon movement calculations.
+
+The physics engine should support:
+
+- Upward movement.
+- Gravity.
+- Velocity.
+- Damping.
+- Blowing force.
+- Horizontal movement.
+- Depth movement when supported by the AR engine.
+
+### Balloon Direction
+
+Use Expo Sensors / DeviceMotion to detect phone orientation.
+
+Intended controls:
+
+- Blow intensity controls upward movement.
+- Phone tilt left controls left movement.
+- Phone tilt right controls right movement.
+- Phone tilt forward/backward controls depth when supported.
+
+Keep coordinate transformations and physics calculations
+separate from UI components.
+
+### AR Implementation
+
+Keep AR functionality isolated inside:
+
+src/features/nova-game/
+
+Use an AR adapter so the underlying rendering
+technology can be changed without rewriting game logic.
+
+Check Expo Go compatibility before introducing native
+AR dependencies.
+
+Advanced ARKit / ARCore functionality may require
+an Expo development build.
+
+Do not claim Expo Go supports a native library unless
+verified against the current Expo SDK.
+
+## 6. Testing Strategy
+
+Do not use Maestro.
+
+Testing tools:
+
+- Jest
+- React Native Testing Library
+- TypeScript
+- ESLint
+
+Testing requirements:
+
+- Write unit tests for physics calculations.
+- Test audio analysis utilities.
+- Test important custom hooks.
+- Test reusable UI components.
+- Test screen interactions where appropriate.
+
+Test file naming:
+*.test.ts
+*.test.tsx
+
+Tests directory:
+tests/unit/
+tests/integration/
+
+## 7. CI Pipeline
+
+Use GitHub Actions.
+
+The CI pipeline must execute:
+
+1. npm ci
+2. npm run lint
+3. npm run format:check
+4. npm run typecheck
+5. npm run test:ci
+
+Do not add Maestro or E2E automation
+to the current CI pipeline.
+
+## 8. Development Workflow
+
+Before implementing a feature:
+
+1. Inspect the existing project structure.
+2. Review existing components and dependencies.
+3. Identify the correct feature directory.
+4. Explain the proposed implementation.
+5. Implement the functionality.
+6. Add or update tests.
+7. Run ESLint.
+8. Run TypeScript checks.
+9. Run relevant unit tests.
+
+Do not rewrite unrelated files.
+
+Do not delete existing files without checking
+whether they are referenced.
+
+Do not replace existing project configurations
+without explaining why.
+
+## 9. Code Quality Commands
+
+Use these commands:
+
+npm run lint
+npm run format:check
+npm run typecheck
+npm run test:ci
+
+All checks should pass before considering
+a development task complete.
+
+## 10. Communication
+
+Act as a senior React Native developer.
+
+For each implementation:
+
+- Explain the technical approach.
+- Mention every file created or modified.
+- Provide complete implementation code.
+- Explain dependencies.
+- Explain how to run and test the code.
+- Identify Expo Go limitations.
+- Explain important technical decisions.
+
+Never invent existing project files or dependencies.
+Inspect the repository before making assumptions.
+
+Prioritize clean architecture, maintainability,
+performance, accessibility and privacy.
