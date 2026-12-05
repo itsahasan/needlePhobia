@@ -1,33 +1,14 @@
-import { StyleSheet } from 'react-native';
+import { Alert } from 'react-native';
 
-import { Text, View } from '@/components/Themed';
+import { MissionBuddySelectionScreen } from '../../features/nova-game';
 
-export default function TabOneScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Tab One</Text>
-      <View
-        style={styles.separator}
-        lightColor="#eee"
-        darkColor="rgba(255,255,255,0.1)"
-      />
-    </View>
-  );
+export default function HomeScreen() {
+  const handleContinue = (buddyId: string) => {
+    Alert.alert(
+      'Mission buddy selected',
+      `You selected ${buddyId}. We will connect the next screen here.`,
+    );
+  };
+
+  return <MissionBuddySelectionScreen onContinue={handleContinue} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  separator: {
-    marginVertical: 30,
-    height: 1,
-    width: '80%',
-  },
-});
