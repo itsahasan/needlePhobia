@@ -1,14 +1,22 @@
-import { Alert } from 'react-native';
+import { useState } from 'react';
 
-import { MissionBuddySelectionScreen } from '../../features/nova-game';
+import {
+  MissionBuddySelectionScreen,
+  NovaGameplayScreen,
+} from '../../features/nova-game';
 
 export default function HomeScreen() {
-  const handleContinue = (buddyId: string) => {
-    Alert.alert(
-      'Mission buddy selected',
-      `You selected ${buddyId}. We will connect the next screen here.`,
-    );
-  };
+  const [selectedBuddyId, setSelectedBuddyId] = useState<string | null>(null);
 
-  return <MissionBuddySelectionScreen onContinue={handleContinue} />;
+  if (selectedBuddyId) {
+    return (
+      <NovaGameplayScreen
+        fallbackBackground={require('../../../assets/images/nova-gameplay-base-state.png')}
+        onChangeBuddy={() => setSelectedBuddyId(null)}
+        selectedBuddyId={selectedBuddyId}
+      />
+    );
+  }
+
+  return <MissionBuddySelectionScreen onContinue={setSelectedBuddyId} />;
 }
