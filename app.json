@@ -34,7 +34,18 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to detect blowing while a game is active. Audio stays on this device."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Allow $(PRODUCT_NAME) to use device motion to steer the buddy."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

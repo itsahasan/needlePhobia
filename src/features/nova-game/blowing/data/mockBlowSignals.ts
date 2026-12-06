@@ -1,0 +1,55 @@
+import type { BlowSignalSample } from '../types/blowSignal';
+
+/** Synthetic examples for wiring and UI work; these are not recorded audio data. */
+export const MOCK_BLOW_SIGNAL_SAMPLES: BlowSignalSample[] = [
+  {
+    id: 'quiet-room',
+    label: 'Quiet room',
+    audioLevel: 0.04,
+    audioConfidence: 0.02,
+    durationMs: 0,
+    tiltX: 0,
+    tiltDepth: 0,
+    expectedBlowIntensity: 0,
+  },
+  {
+    id: 'brief-noise',
+    label: 'Brief background noise',
+    audioLevel: 0.8,
+    audioConfidence: 0.18,
+    durationMs: 90,
+    tiltX: 0,
+    tiltDepth: 0,
+    expectedBlowIntensity: 0,
+  },
+  {
+    id: 'speech',
+    label: 'Speaking',
+    audioLevel: 0.62,
+    audioConfidence: 0.22,
+    durationMs: 650,
+    tiltX: 0,
+    tiltDepth: 0,
+    expectedBlowIntensity: 0,
+  },
+  {
+    id: 'gentle-blow',
+    label: 'Gentle blow',
+    audioLevel: 0.38,
+    audioConfidence: 0.72,
+    durationMs: 540,
+    tiltX: -0.3,
+    tiltDepth: 0.1,
+    expectedBlowIntensity: 0.35,
+  },
+  {
+    id: 'strong-blow',
+    label: 'Strong blow',
+    audioLevel: 0.91,
+    audioConfidence: 0.96,
+    durationMs: 1100,
+    tiltX: 0.45,
+    tiltDepth: -0.2,
+    expectedBlowIntensity: 0.9,
+  },
+];
