@@ -2,6 +2,7 @@ export interface NovaBalloonConfig {
   id: string;
   color: string;
   size: number;
+  points: number;
   left: `${number}%`;
   top: `${number}%`;
   depth: number;
@@ -17,6 +18,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-01',
     color: '#FF6B78',
     size: 200,
+    points: 10,
     left: '12%',
     top: '13%',
     depth: 0.96,
@@ -29,6 +31,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-02',
     color: '#FFD34E',
     size: 124,
+    points: 5,
     left: '34%',
     top: '3%',
     depth: 0.58,
@@ -41,6 +44,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-03',
     color: '#6CCB9A',
     size: 154,
+    points: 20,
     left: '76%',
     top: '1%',
     depth: 0.76,
@@ -53,6 +57,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-04',
     color: '#7A8CFF',
     size: 110,
+    points: 50,
     left: '57%',
     top: '17%',
     depth: 0.5,
@@ -65,6 +70,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-05',
     color: '#FF9A5C',
     size: 176,
+    points: 10,
     left: '89%',
     top: '29%',
     depth: 0.86,
@@ -77,6 +83,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-06',
     color: '#4FC7D9',
     size: 140,
+    points: 5,
     left: '25%',
     top: '27%',
     depth: 0.68,
@@ -89,6 +96,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-07',
     color: '#D786E8',
     size: 190,
+    points: 50,
     left: '65%',
     top: '15%',
     depth: 0.9,
@@ -101,6 +109,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-08',
     color: '#FF758F',
     size: 100,
+    points: 5,
     left: '7%',
     top: '41%',
     depth: 0.45,
@@ -113,6 +122,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-09',
     color: '#80C95C',
     size: 150,
+    points: 10,
     left: '44%',
     top: '37%',
     depth: 0.72,
@@ -125,6 +135,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-10',
     color: '#FFB84D',
     size: 116,
+    points: 20,
     left: '83%',
     top: '44%',
     depth: 0.56,
@@ -137,6 +148,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-11',
     color: '#58A9F5',
     size: 164,
+    points: 50,
     left: '17%',
     top: '52%',
     depth: 0.82,
@@ -149,6 +161,7 @@ export const NOVA_BALLOONS: NovaBalloonConfig[] = [
     id: 'balloon-12',
     color: '#F078B5',
     size: 106,
+    points: 5,
     left: '55%',
     top: '48%',
     depth: 0.48,
