@@ -3,7 +3,7 @@
     "name": "needlePhobia_ar",
     "slug": "needlePhobia_ar",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "needlephobiaar",
     "userInterfaceStyle": "automatic",
