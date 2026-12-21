@@ -24,15 +24,22 @@ interface Viewport {
   height: number;
 }
 
+const BALLOON_LAYOUTS = NOVA_BALLOONS.map((balloon) => ({
+  balloon,
+  xRatio: Number.parseFloat(balloon.left) / 100,
+  yRatio: Number.parseFloat(balloon.top) / 100,
+}));
+
 export function useNovaGameplay(initialPoints = 0) {
   const controls = useBlowControls();
-  const [viewport, setViewport] = useState<Viewport>({ width: 0, height: 0 });
+  const { stop: stopControls } = controls;
   const [buddy, setBuddy] = useState(INITIAL_BUDDY_MOVEMENT);
   const [activeBalloonIds, setActiveBalloonIds] = useState(
     () => new Set(NOVA_BALLOONS.map((balloon) => balloon.id)),
   );
   const [score, setScore] = useState(initialPoints);
   const [bursts, setBursts] = useState<BurstState[]>([]);
+  const viewportRef = useRef<Viewport>({ width: 0, height: 0 });
   const buddyRef = useRef<BuddyMovementState>(INITIAL_BUDDY_MOVEMENT);
   const nextPopAtRef = useRef(0);
   const activeIdsRef = useRef(
@@ -45,7 +52,7 @@ export function useNovaGameplay(initialPoints = 0) {
   }, [controls]);
 
   const updateViewport = useCallback((width: number, height: number) => {
-    setViewport({ width, height });
+    viewportRef.current = { width, height };
   }, []);
 
   useEffect(() => {
@@ -56,29 +63,34 @@ export function useNovaGameplay(initialPoints = 0) {
     let frameId = 0;
     let previousTime = 0;
     let lastRenderTime = 0;
+
     const update = (time: number) => {
       const deltaTime = previousTime === 0 ? 0 : (time - previousTime) / 1000;
       previousTime = time;
 
       const currentControls = controlsRef.current;
+      const viewport = viewportRef.current;
+      const safeViewportHeight = Math.max(viewport.height, 1);
+
       let targetX: number | undefined;
       let targetY: number | undefined;
       let targetDepth: number | undefined;
       let nearestTargetDistance = Number.POSITIVE_INFINITY;
-      for (const balloon of NOVA_BALLOONS) {
-        if (!activeIdsRef.current.has(balloon.id)) continue;
-        const x = Number.parseFloat(balloon.left) / 100;
+
+      for (const { balloon, xRatio, yRatio } of BALLOON_LAYOUTS) {
+        if (!activeIdsRef.current.has(balloon.id)) {
+          continue;
+        }
         const y =
-          Number.parseFloat(balloon.top) / 100 +
-          (balloon.size * 0.39 * balloon.depth) / Math.max(viewport.height, 1);
-        const dx = x - buddyRef.current.x;
+          yRatio + (balloon.size * 0.39 * balloon.depth) / safeViewportHeight;
+        const dx = xRatio - buddyRef.current.x;
         const dy = y - buddyRef.current.y;
         const depthDifference = balloon.depth - buddyRef.current.depth;
         const distance =
           dx * dx + dy * dy + depthDifference * depthDifference * 0.28;
         if (distance < nearestTargetDistance) {
           nearestTargetDistance = distance;
-          targetX = x;
+          targetX = xRatio;
           targetY = y;
           targetDepth = balloon.depth;
         }
@@ -112,16 +124,15 @@ export function useNovaGameplay(initialPoints = 0) {
           y: number;
           distance: number;
         }[] = [];
-        for (const balloon of NOVA_BALLOONS) {
+
+        for (const { balloon, xRatio, yRatio } of BALLOON_LAYOUTS) {
           if (!activeIdsRef.current.has(balloon.id)) {
             continue;
           }
 
-          const balloonX =
-            (Number.parseFloat(balloon.left) / 100) * viewport.width;
+          const balloonX = xRatio * viewport.width;
           const balloonY =
-            (Number.parseFloat(balloon.top) / 100) * viewport.height +
-            balloon.size * 0.39 * balloon.depth;
+            yRatio * viewport.height + balloon.size * 0.39 * balloon.depth;
           const didHit = didBuddyHitBalloon(
             nextBuddy,
             {
@@ -182,7 +193,7 @@ export function useNovaGameplay(initialPoints = 0) {
 
     frameId = requestAnimationFrame(update);
     return () => cancelAnimationFrame(frameId);
-  }, [controls.status, viewport]);
+  }, [controls.status]);
 
   const removeBurst = useCallback((id: string) => {
     setBursts((currentBursts) =>
@@ -191,7 +202,7 @@ export function useNovaGameplay(initialPoints = 0) {
   }, []);
 
   const reset = useCallback(() => {
-    controls.stop();
+    stopControls();
     buddyRef.current = INITIAL_BUDDY_MOVEMENT;
     nextPopAtRef.current = 0;
     activeIdsRef.current = new Set(NOVA_BALLOONS.map((balloon) => balloon.id));
@@ -199,7 +210,7 @@ export function useNovaGameplay(initialPoints = 0) {
     setActiveBalloonIds(new Set(activeIdsRef.current));
     setScore(initialPoints);
     setBursts([]);
-  }, [controls, initialPoints]);
+  }, [stopControls, initialPoints]);
 
   return {
     ...controls,
