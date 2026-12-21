@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { MissionBuddy } from '../types/missionBuddy.types';
 
@@ -9,7 +10,7 @@ interface MissionBuddyCardProps {
   large?: boolean;
 }
 
-export function MissionBuddyCard({
+export const MissionBuddyCard = memo(function MissionBuddyCard({
   buddy,
   selected,
   onPress,
@@ -64,7 +65,7 @@ export function MissionBuddyCard({
       ) : null}
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

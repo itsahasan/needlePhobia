@@ -36,6 +36,9 @@ export function useBlowControls(): BlowControls {
   const detector = useRef(new BlowDetector());
   const baseline = useRef<{ beta: number; gamma: number } | null>(null);
   const motionSubscription = useRef<{ remove: () => void } | null>(null);
+  const isMountedRef = useRef(true);
+  const isActiveRef = useRef(false);
+  const sessionIdRef = useRef(0);
   const [status, setStatus] = useState<BlowControls['status']>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [detection, setDetection] = useState(QUIET_DETECTION);
@@ -44,6 +47,9 @@ export function useBlowControls(): BlowControls {
 
   const onBuffer = useCallback(
     (buffer: { data: ArrayBuffer; sampleRate: number }) => {
+      if (!isMountedRef.current || !isActiveRef.current) {
+        return;
+      }
       const samples = new Float32Array(buffer.data);
       const result = detector.current.process(samples, buffer.sampleRate);
       setDetection(result);
@@ -57,20 +63,34 @@ export function useBlowControls(): BlowControls {
     encoding: 'float32',
     onBuffer,
   });
+  const streamRef = useRef(stream);
 
-  const stop = useCallback(() => {
+  useEffect(() => {
+    streamRef.current = stream;
+  }, [stream]);
+
+  const teardownSensors = useCallback(() => {
+    isActiveRef.current = false;
     if (Platform.OS !== 'web') {
-      stream.stop();
+      streamRef.current.stop();
     }
     motionSubscription.current?.remove();
     motionSubscription.current = null;
     baseline.current = null;
     detector.current.reset();
+  }, []);
+
+  const stop = useCallback(() => {
+    sessionIdRef.current += 1;
+    teardownSensors();
+    if (!isMountedRef.current) {
+      return;
+    }
     setDetection(QUIET_DETECTION);
     setSteerX(0);
     setSteerDepth(0);
     setStatus('idle');
-  }, [stream]);
+  }, [teardownSensors]);
 
   const start = useCallback(async () => {
     if (Platform.OS === 'web') {
@@ -79,10 +99,18 @@ export function useBlowControls(): BlowControls {
       return;
     }
 
+    const sessionId = sessionIdRef.current + 1;
+    sessionIdRef.current = sessionId;
+    const isStale = () =>
+      !isMountedRef.current || sessionIdRef.current !== sessionId;
+
     setStatus('requesting');
     setMessage(null);
     try {
       const microphone = await requestRecordingPermissionsAsync();
+      if (isStale()) {
+        return;
+      }
 
       if (!microphone.granted) {
         setStatus('error');
@@ -92,17 +120,35 @@ export function useBlowControls(): BlowControls {
         return;
       }
 
-      detector.current.reset();
-      baseline.current = null;
-      await stream.start();
+      teardownSensors();
+      isActiveRef.current = true;
+      await streamRef.current.start();
+      if (isStale()) {
+        teardownSensors();
+        return;
+      }
 
       const motionAvailable = await DeviceMotion.isAvailableAsync();
+      if (isStale()) {
+        teardownSensors();
+        return;
+      }
+
       if (motionAvailable) {
         const motionPermission = await DeviceMotion.requestPermissionsAsync();
+        if (isStale()) {
+          teardownSensors();
+          return;
+        }
+
         DeviceMotion.setUpdateInterval(50);
         if (motionPermission.granted) {
+          motionSubscription.current?.remove();
           motionSubscription.current = DeviceMotion.addListener(
             ({ rotation }) => {
+              if (isStale()) {
+                return;
+              }
               if (!baseline.current) {
                 baseline.current = {
                   beta: rotation.beta,
@@ -132,23 +178,22 @@ export function useBlowControls(): BlowControls {
 
       setStatus('active');
     } catch {
-      stream.stop();
-      motionSubscription.current?.remove();
-      motionSubscription.current = null;
-      setStatus('error');
-      setMessage('The microphone could not start. Please try again.');
-    }
-  }, [stream]);
-
-  useEffect(
-    () => () => {
-      if (Platform.OS !== 'web') {
-        stream.stop();
+      teardownSensors();
+      if (!isStale()) {
+        setStatus('error');
+        setMessage('The microphone could not start. Please try again.');
       }
-      motionSubscription.current?.remove();
-    },
-    [stream],
-  );
+    }
+  }, [teardownSensors]);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      sessionIdRef.current += 1;
+      teardownSensors();
+    };
+  }, [teardownSensors]);
 
   return { status, message, detection, steerX, steerDepth, start, stop };
 }
