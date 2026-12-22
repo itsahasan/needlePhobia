@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { NovaCameraBackground } from '../ar/NovaCameraBackground';
 import { BalloonBurst } from '../components/BalloonBurst';
+import { CelebrationModal } from '../components/CelebrationModal';
 import { FloatingBalloon } from '../components/FloatingBalloon';
 import { NOVA_BALLOONS } from '../constants/balloon';
 import { MISSION_BUDDIES } from '../constants/missionBuddies';
@@ -39,6 +40,8 @@ export function NovaGameplayScreen({
     [selectedBuddyId],
   );
   const buddyImage = buddy?.image ?? MISSION_BUDDIES[0].image;
+  const isMissionComplete =
+    game.activeBalloonIds.size === 0 && game.bursts.length === 0;
 
   useEffect(() => {
     onPointsChange?.(game.score);
@@ -178,18 +181,11 @@ export function NovaGameplayScreen({
                 </Text>
               ) : null}
             </View>
-            {game.activeBalloonIds.size === 0 ? (
-              <Pressable
-                accessibilityRole="button"
-                onPress={game.reset}
-                style={({ pressed }) => [
-                  styles.playAgainButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.micButtonText}>Play again</Text>
-              </Pressable>
-            ) : null}
+            <CelebrationModal
+              visible={isMissionComplete}
+              points={game.score}
+              onPlayAgain={game.reset}
+            />
           </View>
         </SafeAreaView>
       )}
@@ -308,17 +304,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 6,
     textAlign: 'center',
-  },
-  playAgainButton: {
-    alignItems: 'center',
-    alignSelf: 'center',
-    backgroundColor: '#4169F5',
-    borderRadius: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    position: 'absolute',
-    top: '48%',
-    zIndex: 40,
   },
   buddyImage: {
     height: 86,
