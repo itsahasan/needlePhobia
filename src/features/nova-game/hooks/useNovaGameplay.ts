@@ -185,6 +185,11 @@ export function useNovaGameplay(initialPoints = 0) {
           setActiveBalloonIds(new Set(activeIdsRef.current));
           setScore((currentScore) => currentScore + pointsEarned);
           setBursts((currentBursts) => [...currentBursts, ...newBursts]);
+
+          if (activeIdsRef.current.size === 0) {
+            stopControls();
+            return;
+          }
         }
       }
 
@@ -193,7 +198,7 @@ export function useNovaGameplay(initialPoints = 0) {
 
     frameId = requestAnimationFrame(update);
     return () => cancelAnimationFrame(frameId);
-  }, [controls.status]);
+  }, [controls.status, stopControls]);
 
   const removeBurst = useCallback((id: string) => {
     setBursts((currentBursts) =>
