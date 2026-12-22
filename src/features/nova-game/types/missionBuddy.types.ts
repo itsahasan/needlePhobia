@@ -1,8 +1,10 @@
+import type { ImageSourcePropType } from 'react-native';
+
 export interface MissionBuddy {
   id: string;
   name: string;
   ageRange: string;
-  emoji: string;
+  image: ImageSourcePropType;
   avatarBackgroundColor: string;
   description: string;
 }

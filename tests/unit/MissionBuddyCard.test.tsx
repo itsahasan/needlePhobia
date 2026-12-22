@@ -19,6 +19,11 @@ describe('MissionBuddyCard', () => {
 
     expect(getByText(buddy.name)).toBeTruthy();
     expect(getByText(buddy.ageRange)).toBeTruthy();
+    expect(
+      getByTestId(`mission-buddy-image-${buddy.id}`, {
+        includeHiddenElements: true,
+      }).props.source,
+    ).toBe(buddy.image);
     expect(queryByText('Selected')).toBeNull();
 
     await fireEvent.press(getByTestId(`mission-buddy-${buddy.id}`));
