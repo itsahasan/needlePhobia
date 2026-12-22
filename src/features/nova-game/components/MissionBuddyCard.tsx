@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { MissionBuddy } from '../types/missionBuddy.types';
 
 interface MissionBuddyCardProps {
@@ -41,9 +41,12 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Text style={[styles.avatarEmoji, large && styles.largeAvatarEmoji]}>
-          {buddy.emoji}
-        </Text>
+        <Image
+          resizeMode="contain"
+          source={buddy.image}
+          style={[styles.avatarImage, large && styles.largeAvatarImage]}
+          testID={`mission-buddy-image-${buddy.id}`}
+        />
       </View>
 
       <Text style={[styles.name, large && styles.largeName]}>{buddy.name}</Text>
@@ -102,6 +105,7 @@ const styles = StyleSheet.create({
     borderRadius: 112,
     height: 220,
     justifyContent: 'center',
+    overflow: 'hidden',
     width: 220,
   },
   largeAvatar: {
@@ -109,11 +113,13 @@ const styles = StyleSheet.create({
     height: 260,
     width: 260,
   },
-  avatarEmoji: {
-    fontSize: 106,
+  avatarImage: {
+    height: 176,
+    width: 176,
   },
-  largeAvatarEmoji: {
-    fontSize: 138,
+  largeAvatarImage: {
+    height: 212,
+    width: 212,
   },
   name: {
     color: '#25314D',

@@ -38,6 +38,7 @@ export function NovaGameplayScreen({
     () => MISSION_BUDDIES.find((item) => item.id === selectedBuddyId),
     [selectedBuddyId],
   );
+  const buddyImage = buddy?.image ?? MISSION_BUDDIES[0].image;
 
   useEffect(() => {
     onPointsChange?.(game.score);
@@ -114,9 +115,11 @@ export function NovaGameplayScreen({
                 },
               ]}
             >
-              <Animated.Text
+              <Animated.Image
+                resizeMode="contain"
+                source={buddyImage}
                 style={[
-                  styles.buddyEmoji,
+                  styles.buddyImage,
                   {
                     transform: [
                       {
@@ -128,9 +131,8 @@ export function NovaGameplayScreen({
                     ],
                   },
                 ]}
-              >
-                {buddy?.emoji ?? '\u2728'}
-              </Animated.Text>
+                testID={`gameplay-buddy-image-${buddy?.id ?? MISSION_BUDDIES[0].id}`}
+              />
             </View>
             {game.bursts.map((burst) => (
               <BalloonBurst
@@ -260,6 +262,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     height: 116,
     justifyContent: 'center',
+    overflow: 'hidden',
     position: 'absolute',
     width: 116,
   },
@@ -317,8 +320,9 @@ const styles = StyleSheet.create({
     top: '48%',
     zIndex: 40,
   },
-  buddyEmoji: {
-    fontSize: 68,
+  buddyImage: {
+    height: 86,
+    width: 86,
   },
   pressed: {
     opacity: 0.82,

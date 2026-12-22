@@ -69,6 +69,7 @@ describe('NovaGameplayScreen', () => {
     );
 
     expect(getByLabelText('Comet Scout')).toBeTruthy();
+    expect(getByTestId('gameplay-buddy-image-comet')).toBeTruthy();
     expect(getByText('15 Points')).toBeTruthy();
     expect(getByTestId(NOVA_BALLOONS[0].id)).toBeTruthy();
     expect(onPointsChange).toHaveBeenCalledWith(15);
