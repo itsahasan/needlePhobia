@@ -23,6 +23,7 @@ import { MISSION_BUDDIES } from '../constants/missionBuddies';
 
 interface MissionBuddySelectionScreenProps {
   onContinue?: (buddyId: string) => void;
+  onOpenPrivacyPolicy?: () => void;
 }
 
 const HORIZONTAL_PADDING = novaSpacing.lg;
@@ -30,6 +31,7 @@ const CARD_GAP = 18;
 
 export function MissionBuddySelectionScreen({
   onContinue,
+  onOpenPrivacyPolicy,
 }: MissionBuddySelectionScreenProps) {
   const { width: screenWidth } = useWindowDimensions();
   const [selectedBuddyId, setSelectedBuddyId] = useState<string | null>(null);
@@ -160,6 +162,23 @@ export function MissionBuddySelectionScreen({
             <Text style={styles.privacyNote}>
               No personal information is required.
             </Text>
+
+            {onOpenPrivacyPolicy ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Privacy Policy"
+                hitSlop={10}
+                onPress={onOpenPrivacyPolicy}
+                style={({ pressed }) => [
+                  styles.privacyLinkButton,
+                  pressed && styles.pressedButton,
+                ]}
+                testID="privacy-policy-link"
+              >
+                <View style={styles.privacyLinkAccent} />
+                <Text style={styles.privacyLinkText}>Privacy Policy</Text>
+              </Pressable>
+            ) : null}
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -276,5 +295,25 @@ const styles = StyleSheet.create({
     fontSize: novaTypography.fontSize.sm,
     marginTop: 18,
     textAlign: 'center',
+  },
+  privacyLinkButton: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 8,
+    minHeight: 36,
+    paddingHorizontal: novaSpacing.sm,
+    paddingVertical: novaSpacing.xs,
+  },
+  privacyLinkAccent: {
+    backgroundColor: novaColors.brand.primary,
+    borderRadius: 2,
+    height: 16,
+    width: 2.5,
+  },
+  privacyLinkText: {
+    color: novaColors.text.heading,
+    fontSize: novaTypography.fontSize.sm,
+    fontWeight: '700',
   },
 });
