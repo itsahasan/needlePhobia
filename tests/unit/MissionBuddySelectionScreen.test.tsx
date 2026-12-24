@@ -31,4 +31,17 @@ describe('MissionBuddySelectionScreen', () => {
     await fireEvent.press(continueButton);
     expect(onContinue).toHaveBeenCalledWith('breeze');
   });
+
+  it('opens the Privacy Policy screen when the Privacy Policy link is pressed', async () => {
+    const onOpenPrivacyPolicy = jest.fn();
+    const { getByTestId } = await render(
+      <MissionBuddySelectionScreen
+        onContinue={jest.fn()}
+        onOpenPrivacyPolicy={onOpenPrivacyPolicy}
+      />,
+    );
+
+    await fireEvent.press(getByTestId('privacy-policy-link'));
+    expect(onOpenPrivacyPolicy).toHaveBeenCalledTimes(1);
+  });
 });
