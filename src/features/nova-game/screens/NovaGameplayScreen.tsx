@@ -4,6 +4,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
   type ImageSourcePropType,
 } from 'react-native';
@@ -38,6 +39,8 @@ export function NovaGameplayScreen({
   onOpenRating,
   onPointsChange,
 }: NovaGameplayScreenProps) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const isCompactLayout = screenWidth < 700 || screenWidth < screenHeight;
   const game = useNovaGameplay(points);
   const [buddyBob] = useState(() => new Animated.Value(0));
   const [isCelebrationDismissed, setIsCelebrationDismissed] = useState(false);
@@ -96,155 +99,178 @@ export function NovaGameplayScreen({
     return () => bob.stop();
   }, [buddyBob]);
 
+  const controlsContent = (
+    <View
+      style={isCompactLayout ? styles.compactControlsBar : styles.controlsPanel}
+      testID="gameplay-controls-panel"
+    >
+      <View
+        style={isCompactLayout ? styles.compactStatusRow : styles.statusStack}
+      >
+        <Text style={styles.gameInstructions}>
+          Blow to lift | tilt to steer
+        </Text>
+        {game.status === 'active' ? (
+          <Text style={styles.inputStatus}>
+            {game.detection.isBlowing
+              ? 'Blowing detected! Keep steering.'
+              : 'Listening on this device'}
+          </Text>
+        ) : null}
+        {game.message ? (
+          <Text accessibilityRole="alert" style={styles.inputStatus}>
+            {game.message}
+          </Text>
+        ) : null}
+      </View>
+
+      <View
+        style={
+          isCompactLayout ? styles.compactActionsRow : styles.wideActionsColumn
+        }
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Restart game"
+          onPress={handlePlayAgain}
+          style={({ pressed }) => [
+            styles.actionButton,
+            isCompactLayout && styles.compactActionButton,
+            pressed && styles.pressed,
+          ]}
+          testID="restart-game-button"
+        >
+          <Text style={styles.actionButtonText}>↺ Restart</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Rate NOVA"
+          onPress={handleOpenRating}
+          style={({ pressed }) => [
+            styles.actionButton,
+            isCompactLayout && styles.compactActionButton,
+            pressed && styles.pressed,
+          ]}
+          testID="rating-button"
+        >
+          <Text style={styles.actionButtonText}>☆ Rating</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: game.status === 'requesting' }}
+          disabled={game.status === 'requesting'}
+          onPress={
+            isMissionComplete
+              ? handlePlayAgain
+              : game.status === 'active'
+                ? game.stop
+                : game.start
+          }
+          style={({ pressed }) => [
+            styles.micButton,
+            isCompactLayout && styles.compactMicButton,
+            game.status === 'active' && styles.micButtonActive,
+            pressed && styles.pressed,
+          ]}
+          testID="blow-controls-button"
+        >
+          <Text style={styles.micButtonText}>
+            {isMissionComplete
+              ? 'Play again'
+              : game.status === 'requesting'
+                ? 'Starting…'
+                : game.status === 'active'
+                  ? 'Pause'
+                  : 'Start'}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
   return (
     <NovaCameraBackground fallbackSource={fallbackBackground}>
       {() => (
         <SafeAreaView style={styles.safeArea}>
-          <View
-            onLayout={({ nativeEvent }) =>
-              game.updateViewport(
-                nativeEvent.layout.width,
-                nativeEvent.layout.height,
-              )
-            }
-            style={styles.scene}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Change mission buddy"
-              onPress={onChangeBuddy}
-              style={({ pressed }) => [
-                styles.changeBuddyButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.changeBuddyText}>← Change buddy</Text>
-            </Pressable>
-
+          <View style={styles.layoutRoot}>
             <View
-              accessibilityLabel={`${game.score} points`}
-              style={styles.pointsPanel}
+              onLayout={({ nativeEvent }) =>
+                game.updateViewport(
+                  nativeEvent.layout.width,
+                  nativeEvent.layout.height,
+                )
+              }
+              style={styles.scene}
+              testID="gameplay-playfield"
             >
-              <Text style={styles.star}>★</Text>
-              <Text style={styles.pointsText}>{game.score} Points</Text>
-            </View>
-
-            {NOVA_BALLOONS.filter((balloon) =>
-              game.activeBalloonIds.has(balloon.id),
-            ).map((balloon) => (
-              <FloatingBalloon key={balloon.id} balloon={balloon} />
-            ))}
-            <View
-              accessibilityLabel={buddy?.name ?? 'Mission buddy'}
-              style={[
-                styles.buddyBadge,
-                {
-                  left: `${game.buddy.x * 100}%`,
-                  marginLeft: -58,
-                  marginTop: -58,
-                  top: `${game.buddy.y * 100}%`,
-                  transform: [{ scale: 0.52 + game.buddy.depth * 0.78 }],
-                  zIndex: 12 + Math.round(game.buddy.depth * 8),
-                },
-              ]}
-            >
-              <Animated.Image
-                resizeMode="contain"
-                source={buddyImage}
-                style={[
-                  styles.buddyImage,
-                  {
-                    transform: [
-                      {
-                        translateY: buddyBob.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [2, -3],
-                        }),
-                      },
-                    ],
-                  },
-                ]}
-                testID={`gameplay-buddy-image-${buddy?.id ?? MISSION_BUDDIES[0].id}`}
-              />
-            </View>
-            {game.bursts.map((burst) => (
-              <BalloonBurst
-                key={burst.id}
-                burst={burst}
-                onComplete={game.removeBurst}
-              />
-            ))}
-            <View style={styles.controlsPanel}>
-              <View style={styles.quickActions}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Restart game"
-                  onPress={handlePlayAgain}
-                  style={({ pressed }) => [
-                    styles.actionButton,
-                    pressed && styles.pressed,
-                  ]}
-                  testID="restart-game-button"
-                >
-                  <Text style={styles.actionButtonText}>↺ Restart</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Rate NOVA"
-                  onPress={handleOpenRating}
-                  style={({ pressed }) => [
-                    styles.actionButton,
-                    pressed && styles.pressed,
-                  ]}
-                  testID="rating-button"
-                >
-                  <Text style={styles.actionButtonText}>☆ Rating</Text>
-                </Pressable>
-              </View>
-              <Text style={styles.gameInstructions}>
-                Blow to lift | tilt to steer
-              </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ disabled: game.status === 'requesting' }}
-                disabled={game.status === 'requesting'}
-                onPress={
-                  isMissionComplete
-                    ? handlePlayAgain
-                    : game.status === 'active'
-                      ? game.stop
-                      : game.start
-                }
+                accessibilityLabel="Change mission buddy"
+                onPress={onChangeBuddy}
                 style={({ pressed }) => [
-                  styles.micButton,
-                  game.status === 'active' && styles.micButtonActive,
+                  styles.changeBuddyButton,
                   pressed && styles.pressed,
                 ]}
-                testID="blow-controls-button"
               >
-                <Text style={styles.micButtonText}>
-                  {isMissionComplete
-                    ? 'Play again'
-                    : game.status === 'requesting'
-                      ? 'Starting…'
-                      : game.status === 'active'
-                        ? 'Pause'
-                        : 'Start'}
-                </Text>
+                <Text style={styles.changeBuddyText}>← Change buddy</Text>
               </Pressable>
-              {game.status === 'active' ? (
-                <Text style={styles.inputStatus}>
-                  {game.detection.isBlowing
-                    ? 'Blowing detected! Keep steering.'
-                    : 'Listening on this device'}
-                </Text>
-              ) : null}
-              {game.message ? (
-                <Text accessibilityRole="alert" style={styles.inputStatus}>
-                  {game.message}
-                </Text>
-              ) : null}
+
+              <View
+                accessibilityLabel={`${game.score} points`}
+                style={styles.pointsPanel}
+              >
+                <Text style={styles.star}>★</Text>
+                <Text style={styles.pointsText}>{game.score} Points</Text>
+              </View>
+
+              {NOVA_BALLOONS.filter((balloon) =>
+                game.activeBalloonIds.has(balloon.id),
+              ).map((balloon) => (
+                <FloatingBalloon key={balloon.id} balloon={balloon} />
+              ))}
+              <View
+                accessibilityLabel={buddy?.name ?? 'Mission buddy'}
+                style={[
+                  styles.buddyBadge,
+                  {
+                    left: `${game.buddy.x * 100}%`,
+                    marginLeft: -58,
+                    marginTop: -58,
+                    top: `${game.buddy.y * 100}%`,
+                    transform: [{ scale: 0.52 + game.buddy.depth * 0.78 }],
+                    zIndex: 12 + Math.round(game.buddy.depth * 8),
+                  },
+                ]}
+              >
+                <Animated.Image
+                  resizeMode="contain"
+                  source={buddyImage}
+                  style={[
+                    styles.buddyImage,
+                    {
+                      transform: [
+                        {
+                          translateY: buddyBob.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [2, -3],
+                          }),
+                        },
+                      ],
+                    },
+                  ]}
+                  testID={`gameplay-buddy-image-${buddy?.id ?? MISSION_BUDDIES[0].id}`}
+                />
+              </View>
+              {game.bursts.map((burst) => (
+                <BalloonBurst
+                  key={burst.id}
+                  burst={burst}
+                  onComplete={game.removeBurst}
+                />
+              ))}
+              {!isCompactLayout ? controlsContent : null}
             </View>
+            {isCompactLayout ? controlsContent : null}
             <CelebrationModal
               visible={isMissionComplete && !isCelebrationDismissed}
               points={game.score}
@@ -264,6 +290,9 @@ export function NovaGameplayScreen({
 
 const styles = StyleSheet.create({
   safeArea: {
+    flex: 1,
+  },
+  layoutRoot: {
     flex: 1,
   },
   scene: {
@@ -339,10 +368,33 @@ const styles = StyleSheet.create({
     position: 'absolute',
     zIndex: 30,
   },
-  quickActions: {
+  compactControlsBar: {
+    alignItems: 'center',
+    gap: novaSpacing.sm,
+    paddingBottom: 10,
+    paddingHorizontal: 14,
+    paddingTop: novaSpacing.sm,
+    width: '100%',
+    zIndex: 30,
+  },
+  statusStack: {
+    alignItems: 'flex-end',
+    marginBottom: novaSpacing.sm,
+  },
+  compactStatusRow: {
+    alignItems: 'center',
+    gap: novaSpacing.xs,
+    width: '100%',
+  },
+  wideActionsColumn: {
+    alignItems: 'flex-end',
     gap: 10,
-    marginBottom: 12,
     width: 132,
+  },
+  compactActionsRow: {
+    flexDirection: 'row',
+    gap: novaSpacing.sm,
+    width: '100%',
   },
   actionButton: {
     alignItems: 'center',
@@ -358,10 +410,16 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.24,
     shadowRadius: 8,
+    width: '100%',
+  },
+  compactActionButton: {
+    flex: 1,
+    paddingHorizontal: novaSpacing.sm,
+    width: undefined,
   },
   actionButtonText: {
     color: novaColors.text.inverse,
-    fontSize: novaTypography.fontSize.md,
+    fontSize: 15,
     fontWeight: '700',
   },
   gameInstructions: {
@@ -370,8 +428,7 @@ const styles = StyleSheet.create({
     color: novaColors.text.hud,
     fontSize: novaTypography.fontSize.xs,
     fontWeight: '700',
-    marginBottom: 5,
-    paddingHorizontal: novaSpacing.sm,
+    paddingHorizontal: 10,
     paddingVertical: 5,
   },
   micButton: {
@@ -380,22 +437,37 @@ const styles = StyleSheet.create({
     borderRadius: novaRadius.lg,
     elevation: 3,
     justifyContent: 'center',
-    minHeight: 36,
-    minWidth: 92,
-    paddingHorizontal: 13,
+    minHeight: 44,
+    minWidth: 104,
+    paddingHorizontal: novaSpacing.md,
+  },
+  compactMicButton: {
+    borderBottomColor: novaColors.shadow.primary,
+    borderBottomWidth: 3,
+    borderRadius: 11,
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: novaSpacing.sm,
   },
   micButtonActive: {
     backgroundColor: novaColors.brand.danger,
+    borderBottomColor: novaColors.brand.danger,
   },
   micButtonText: {
     color: novaColors.text.inverse,
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '800',
   },
   inputStatus: {
+    backgroundColor: novaColors.surface.hudPanel,
+    borderRadius: novaRadius.sm,
     color: novaColors.text.secondary,
     fontSize: 12,
-    marginTop: 6,
+    fontWeight: '600',
+    marginTop: 4,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
     textAlign: 'center',
   },
   buddyImage: {
