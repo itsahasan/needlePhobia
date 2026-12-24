@@ -14,6 +14,7 @@ interface CelebrationModalProps {
   visible: boolean;
   points: number;
   onPlayAgain: () => void;
+  onClose: () => void;
 }
 
 const SPARKLES = [
@@ -43,6 +44,7 @@ export const CelebrationModal = memo(function CelebrationModal({
   visible,
   points,
   onPlayAgain,
+  onClose,
 }: CelebrationModalProps) {
   const [scale] = useState(() => new Animated.Value(0.85));
   const [opacity] = useState(() => new Animated.Value(0));
@@ -103,6 +105,20 @@ export const CelebrationModal = memo(function CelebrationModal({
             </Text>
           ))}
         </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close celebration popup"
+          hitSlop={8}
+          onPress={onClose}
+          style={({ pressed }) => [
+            styles.closeButton,
+            pressed && styles.pressed,
+          ]}
+          testID="celebration-close-button"
+        >
+          <Text style={styles.closeButtonText}>✕</Text>
+        </Pressable>
 
         <Text
           accessibilityElementsHidden
@@ -175,6 +191,24 @@ const styles = StyleSheet.create({
   },
   sparkle: {
     position: 'absolute',
+  },
+  closeButton: {
+    alignItems: 'center',
+    backgroundColor: novaColors.surface.pill,
+    borderRadius: novaRadius.pill,
+    height: 36,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 14,
+    top: 14,
+    width: 36,
+    zIndex: 2,
+  },
+  closeButtonText: {
+    color: novaColors.text.primary,
+    fontSize: novaTypography.fontSize.md,
+    fontWeight: '700',
+    lineHeight: 18,
   },
   popperEmoji: {
     fontSize: 54,
