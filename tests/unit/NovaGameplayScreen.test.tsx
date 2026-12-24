@@ -80,5 +80,12 @@ describe('NovaGameplayScreen', () => {
     await fireEvent.press(getByTestId('blow-controls-button'));
     expect(mockStreamStart).toHaveBeenCalledTimes(1);
     expect(await findByText('Pause')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('restart-game-button'));
+    expect(mockStreamStop).toHaveBeenCalled();
+    expect(getByText('Start')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('rating-button'));
+    expect(getByTestId('rating-modal')).toBeTruthy();
   });
 });
