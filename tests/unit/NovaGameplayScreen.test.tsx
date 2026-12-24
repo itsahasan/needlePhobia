@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, within } from '@testing-library/react-native';
 
 import { NOVA_BALLOONS } from '../../src/features/nova-game/constants/balloon';
 import { NovaGameplayScreen } from '../../src/features/nova-game/screens/NovaGameplayScreen';
@@ -87,5 +87,17 @@ describe('NovaGameplayScreen', () => {
 
     await fireEvent.press(getByTestId('rating-button'));
     expect(getByTestId('rating-modal')).toBeTruthy();
+  });
+
+  it('docks controls outside the playfield in portrait mode so they never overlap the buddy', async () => {
+    const { getByTestId } = await render(
+      <NovaGameplayScreen selectedBuddyId="breeze" />,
+    );
+
+    const playfield = getByTestId('gameplay-playfield');
+    expect(getByTestId('gameplay-controls-panel')).toBeTruthy();
+    expect(
+      within(playfield).queryByTestId('gameplay-controls-panel'),
+    ).toBeNull();
   });
 });
