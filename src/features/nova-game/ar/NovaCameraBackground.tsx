@@ -10,6 +10,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { novaColors } from '@/theme';
+
 interface NovaCameraBackgroundProps {
   fallbackSource?: ImageSourcePropType;
   children: (isUsingFallback: boolean) => ReactNode;
@@ -107,6 +109,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   placeholder: {
-    backgroundColor: '#DDB88C',
+    backgroundColor: novaColors.surface.cameraPlaceholder,
   },
 });

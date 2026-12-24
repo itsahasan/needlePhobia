@@ -10,6 +10,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import {
+  novaColors,
+  novaGradients,
+  novaSpacing,
+  novaTypography,
+} from '@/theme';
+
 import { MissionBuddyCard } from '../components/MissionBuddyCard';
 import { NovaBrand } from '../components/NovaBrand';
 import { MISSION_BUDDIES } from '../constants/missionBuddies';
@@ -18,7 +25,7 @@ interface MissionBuddySelectionScreenProps {
   onContinue?: (buddyId: string) => void;
 }
 
-const HORIZONTAL_PADDING = 24;
+const HORIZONTAL_PADDING = novaSpacing.lg;
 const CARD_GAP = 18;
 
 export function MissionBuddySelectionScreen({
@@ -54,7 +61,7 @@ export function MissionBuddySelectionScreen({
 
   return (
     <LinearGradient
-      colors={['#F8F3FA', '#F2F1FF', '#EAF8FF', '#FFF1E4']}
+      colors={novaGradients.screenBackground}
       locations={[0, 0.42, 0.72, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
@@ -135,8 +142,8 @@ export function MissionBuddySelectionScreen({
               <LinearGradient
                 colors={
                   selectedBuddyId
-                    ? ['#4D6CF5', '#3E5DEB']
-                    : ['#A8B5F8', '#9BAAF0']
+                    ? novaGradients.primaryButton
+                    : novaGradients.primaryButtonDisabled
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -172,7 +179,7 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   topOrb: {
-    borderColor: 'rgba(111, 98, 230, 0.08)',
+    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     height: 430,
@@ -182,7 +189,7 @@ const styles = StyleSheet.create({
     width: 430,
   },
   bottomOrb: {
-    borderColor: 'rgba(111, 98, 230, 0.08)',
+    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     bottom: -300,
@@ -193,30 +200,30 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: novaSpacing.lg,
     paddingTop: 18,
   },
   eyebrow: {
-    color: '#6558F5',
-    fontSize: 16,
+    color: novaColors.brand.accent,
+    fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
     marginTop: 28,
     textAlign: 'center',
   },
   title: {
-    color: '#080812',
-    fontSize: 32,
+    color: novaColors.text.heading,
+    fontSize: novaTypography.fontSize.title,
     fontWeight: '800',
     letterSpacing: -0.8,
     lineHeight: 39,
-    marginTop: 4,
+    marginTop: novaSpacing.xs,
     textAlign: 'center',
   },
   subtitle: {
-    color: '#25314D',
+    color: novaColors.text.primary,
     fontSize: 15,
     lineHeight: 23,
-    marginTop: 16,
+    marginTop: novaSpacing.md,
     maxWidth: 620,
     textAlign: 'center',
   },
@@ -236,7 +243,7 @@ const styles = StyleSheet.create({
   footer: {
     alignItems: 'center',
     marginTop: 36,
-    paddingHorizontal: 24,
+    paddingHorizontal: novaSpacing.lg,
   },
   continueButton: {
     borderRadius: 11,
@@ -255,18 +262,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 52,
-    paddingHorizontal: 16,
+    paddingHorizontal: novaSpacing.md,
     paddingVertical: 10,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: novaColors.text.inverse,
     fontSize: 17,
     fontWeight: '700',
     textAlign: 'center',
   },
   privacyNote: {
-    color: '#25314D',
-    fontSize: 14,
+    color: novaColors.text.primary,
+    fontSize: novaTypography.fontSize.sm,
     marginTop: 18,
     textAlign: 'center',
   },

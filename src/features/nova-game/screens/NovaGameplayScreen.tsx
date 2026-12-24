@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { novaColors, novaRadius, novaSpacing, novaTypography } from '@/theme';
+
 import { NovaCameraBackground } from '../ar/NovaCameraBackground';
 import { BalloonBurst } from '../components/BalloonBurst';
 import { CelebrationModal } from '../components/CelebrationModal';
@@ -202,7 +204,7 @@ const styles = StyleSheet.create({
   },
   changeBuddyButton: {
     alignItems: 'center',
-    backgroundColor: '#4169F5',
+    backgroundColor: novaColors.brand.primary,
     borderRadius: 11,
     elevation: 3,
     justifyContent: 'center',
@@ -214,20 +216,20 @@ const styles = StyleSheet.create({
     zIndex: 20,
   },
   changeBuddyText: {
-    color: '#FFFFFF',
+    color: novaColors.text.inverse,
     fontSize: 17,
     fontWeight: '700',
   },
   pointsPanel: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.94)',
-    borderColor: '#FFFFFF',
-    borderRadius: 12,
+    backgroundColor: novaColors.surface.hudPanel,
+    borderColor: novaColors.surface.white,
+    borderRadius: novaRadius.md,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 8,
+    gap: novaSpacing.sm,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: novaSpacing.sm,
     position: 'absolute',
     right: '5%',
     top: '5%',
@@ -235,9 +237,9 @@ const styles = StyleSheet.create({
   },
   star: {
     alignItems: 'center',
-    backgroundColor: '#FFD44F',
+    backgroundColor: novaColors.brand.star,
     borderRadius: 20,
-    color: '#FFFFFF',
+    color: novaColors.text.inverse,
     fontSize: 17,
     height: 32,
     lineHeight: 32,
@@ -246,14 +248,14 @@ const styles = StyleSheet.create({
     width: 32,
   },
   pointsText: {
-    color: '#252840',
-    fontSize: 16,
+    color: novaColors.text.score,
+    fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
   buddyBadge: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 226, 179, 0.88)',
-    borderColor: 'rgba(255,255,255,0.8)',
+    backgroundColor: novaColors.surface.buddyBadge,
+    borderColor: novaColors.border.buddyBadge,
     borderRadius: 64,
     borderWidth: 3,
     height: 116,
@@ -265,26 +267,26 @@ const styles = StyleSheet.create({
   controlsPanel: {
     alignItems: 'center',
     alignSelf: 'flex-end',
-    bottom: 16,
+    bottom: novaSpacing.md,
     maxWidth: 180,
     right: 14,
     position: 'absolute',
     zIndex: 30,
   },
   gameInstructions: {
-    backgroundColor: 'rgba(255,255,255,0.82)',
-    borderRadius: 8,
-    color: '#24304B',
-    fontSize: 11,
+    backgroundColor: novaColors.surface.hudChip,
+    borderRadius: novaRadius.sm,
+    color: novaColors.text.hud,
+    fontSize: novaTypography.fontSize.xs,
     fontWeight: '700',
     marginBottom: 5,
-    paddingHorizontal: 8,
+    paddingHorizontal: novaSpacing.sm,
     paddingVertical: 5,
   },
   micButton: {
     alignItems: 'center',
-    backgroundColor: '#4169F5',
-    borderRadius: 18,
+    backgroundColor: novaColors.brand.primary,
+    borderRadius: novaRadius.lg,
     elevation: 3,
     justifyContent: 'center',
     minHeight: 36,
@@ -292,15 +294,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   micButtonActive: {
-    backgroundColor: '#E95C65',
+    backgroundColor: novaColors.brand.danger,
   },
   micButtonText: {
-    color: '#FFFFFF',
+    color: novaColors.text.inverse,
     fontSize: 12,
     fontWeight: '800',
   },
   inputStatus: {
-    color: '#31405D',
+    color: novaColors.text.secondary,
     fontSize: 12,
     marginTop: 6,
     textAlign: 'center',

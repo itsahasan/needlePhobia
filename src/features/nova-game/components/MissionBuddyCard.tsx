@@ -1,5 +1,8 @@
 import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { novaColors, novaRadius, novaSpacing, novaTypography } from '@/theme';
+
 import type { MissionBuddy } from '../types/missionBuddy.types';
 
 interface MissionBuddyCardProps {
@@ -73,14 +76,14 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#CEC9FF',
-    borderRadius: 28,
+    backgroundColor: novaColors.surface.white,
+    borderColor: novaColors.border.card,
+    borderRadius: novaRadius.xl,
     borderWidth: 1,
     justifyContent: 'flex-start',
     minHeight: 348,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingHorizontal: novaSpacing.md,
+    paddingTop: novaSpacing.md,
     paddingBottom: 18,
   },
   largeCard: {
@@ -88,9 +91,9 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   selectedCard: {
-    borderColor: '#6258ED',
+    borderColor: novaColors.brand.accentStrong,
     borderWidth: 2,
-    shadowColor: '#6258ED',
+    shadowColor: novaColors.shadow.accent,
     shadowOffset: { width: 0, height: 7 },
     shadowOpacity: 0.14,
     shadowRadius: 12,
@@ -122,51 +125,51 @@ const styles = StyleSheet.create({
     width: 212,
   },
   name: {
-    color: '#25314D',
-    fontSize: 22,
+    color: novaColors.text.primary,
+    fontSize: novaTypography.fontSize.xl,
     fontWeight: '800',
     marginTop: 10,
     textAlign: 'center',
   },
   largeName: {
     fontSize: 30,
-    marginTop: 8,
+    marginTop: novaSpacing.sm,
   },
   agePill: {
     alignItems: 'center',
-    backgroundColor: '#EEEAFF',
-    borderColor: '#8D83FF',
-    borderRadius: 24,
+    backgroundColor: novaColors.surface.pill,
+    borderColor: novaColors.border.pill,
+    borderRadius: novaSpacing.lg,
     borderWidth: 1,
     justifyContent: 'center',
-    marginTop: 16,
+    marginTop: novaSpacing.md,
     minHeight: 42,
-    paddingHorizontal: 24,
+    paddingHorizontal: novaSpacing.lg,
     width: '78%',
   },
   largeAgePill: {
-    marginTop: 16,
+    marginTop: novaSpacing.md,
     minHeight: 42,
   },
   selectedAgePill: {
-    backgroundColor: '#E4E0FF',
-    borderColor: '#6258ED',
+    backgroundColor: novaColors.surface.pillSelected,
+    borderColor: novaColors.brand.accentStrong,
   },
   ageText: {
-    color: '#5C4FD1',
-    fontSize: 18,
+    color: novaColors.brand.accentDark,
+    fontSize: novaTypography.fontSize.lg,
     fontWeight: '600',
   },
   selectedIndicator: {
-    backgroundColor: '#6258ED',
-    borderRadius: 12,
+    backgroundColor: novaColors.brand.accentStrong,
+    borderRadius: novaRadius.md,
     marginTop: 10,
     paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingVertical: novaSpacing.xs,
   },
   selectedIndicatorText: {
-    color: '#FFFFFF',
-    fontSize: 11,
+    color: novaColors.text.inverse,
+    fontSize: novaTypography.fontSize.xs,
     fontWeight: '700',
   },
 });
