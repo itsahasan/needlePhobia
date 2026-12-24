@@ -2,6 +2,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import {
+  novaColors,
+  novaGradients,
+  novaRadius,
+  novaSpacing,
+  novaTypography,
+} from '@/theme';
+
 interface CelebrationModalProps {
   visible: boolean;
   points: number;
@@ -9,14 +17,26 @@ interface CelebrationModalProps {
 }
 
 const SPARKLES = [
-  { char: '★', color: '#A996FF', top: 28, left: 26, size: 18 },
-  { char: '✦', color: '#FFC947', top: 14, left: 66, size: 12 },
-  { char: '✦', color: '#FFC947', top: 76, left: 36, size: 13 },
-  { char: '★', color: '#FFC947', top: 180, left: 20, size: 14 },
-  { char: '✦', color: '#8FE3D9', top: 4, right: 148, size: 18 },
-  { char: '★', color: '#FFC947', top: 14, right: 60, size: 14 },
-  { char: '★', color: '#A996FF', top: 54, right: 44, size: 18 },
-  { char: '✦', color: '#8FE3D9', top: 152, right: 24, size: 18 },
+  {
+    char: '★',
+    color: novaColors.sparkle.lavender,
+    top: 28,
+    left: 26,
+    size: 18,
+  },
+  { char: '✦', color: novaColors.sparkle.gold, top: 14, left: 66, size: 12 },
+  { char: '✦', color: novaColors.sparkle.gold, top: 76, left: 36, size: 13 },
+  { char: '★', color: novaColors.sparkle.gold, top: 180, left: 20, size: 14 },
+  { char: '✦', color: novaColors.sparkle.mint, top: 4, right: 148, size: 18 },
+  { char: '★', color: novaColors.sparkle.gold, top: 14, right: 60, size: 14 },
+  {
+    char: '★',
+    color: novaColors.sparkle.lavender,
+    top: 54,
+    right: 44,
+    size: 18,
+  },
+  { char: '✦', color: novaColors.sparkle.mint, top: 152, right: 24, size: 18 },
 ] as const;
 
 export const CelebrationModal = memo(function CelebrationModal({
@@ -116,7 +136,7 @@ export const CelebrationModal = memo(function CelebrationModal({
           testID="celebration-play-again-button"
         >
           <LinearGradient
-            colors={['#4F74FF', '#3A58E8']}
+            colors={novaGradients.celebrationButton}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.buttonGradient}
@@ -133,21 +153,21 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
-    backgroundColor: 'rgba(20, 26, 46, 0.36)',
+    backgroundColor: novaColors.surface.modalBackdrop,
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: novaSpacing.lg,
     zIndex: 50,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    backgroundColor: novaColors.surface.white,
+    borderRadius: novaRadius.xl,
     elevation: 10,
     maxWidth: 380,
     overflow: 'hidden',
     paddingHorizontal: 28,
     paddingVertical: 30,
-    shadowColor: '#1B2444',
+    shadowColor: novaColors.shadow.modal,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.2,
     shadowRadius: 24,
@@ -158,49 +178,49 @@ const styles = StyleSheet.create({
   },
   popperEmoji: {
     fontSize: 54,
-    marginBottom: 8,
+    marginBottom: novaSpacing.sm,
   },
   eyebrow: {
-    color: '#6558F5',
-    fontSize: 16,
+    color: novaColors.brand.accent,
+    fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
     textAlign: 'center',
   },
   title: {
-    color: '#182038',
-    fontSize: 40,
+    color: novaColors.text.navy,
+    fontSize: novaTypography.fontSize.hero,
     fontWeight: '800',
     letterSpacing: -0.6,
     marginTop: 2,
     textAlign: 'center',
   },
   subtitle: {
-    color: '#6C7388',
+    color: novaColors.text.muted,
     fontSize: 15,
     lineHeight: 22,
-    marginTop: 8,
+    marginTop: novaSpacing.sm,
     textAlign: 'center',
   },
   pointsPill: {
-    backgroundColor: '#EFEBFF',
-    borderColor: '#C9C0FF',
-    borderRadius: 999,
+    backgroundColor: novaColors.surface.pointsPill,
+    borderColor: novaColors.border.pointsPill,
+    borderRadius: novaRadius.pill,
     borderWidth: 1,
     marginTop: 20,
     paddingHorizontal: 18,
     paddingVertical: 6,
   },
   pointsText: {
-    color: '#5D4FD8',
-    fontSize: 16,
+    color: novaColors.brand.accentDeep,
+    fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
   playAgainButton: {
-    borderRadius: 999,
+    borderRadius: novaRadius.pill,
     elevation: 4,
     marginTop: 22,
     overflow: 'hidden',
-    shadowColor: '#3A58E8',
+    shadowColor: novaColors.shadow.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.28,
     shadowRadius: 10,
@@ -210,12 +230,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
-    paddingHorizontal: 24,
+    paddingHorizontal: novaSpacing.lg,
     paddingVertical: 12,
   },
   buttonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
+    color: novaColors.text.inverse,
+    fontSize: novaTypography.fontSize.lg,
     fontWeight: '700',
   },
   pressed: {
