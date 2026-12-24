@@ -2,6 +2,7 @@ import { fireEvent, render, within } from '@testing-library/react-native';
 
 import { NOVA_BALLOONS } from '../../src/features/nova-game/constants/balloon';
 import { NovaGameplayScreen } from '../../src/features/nova-game/screens/NovaGameplayScreen';
+import { useRatingStore } from '../../src/store/useRatingStore';
 
 const mockStreamStart = jest.fn().mockResolvedValue(undefined);
 const mockStreamStop = jest.fn();
@@ -54,6 +55,7 @@ describe('NovaGameplayScreen', () => {
   beforeEach(() => {
     mockStreamStart.mockClear();
     mockStreamStop.mockClear();
+    useRatingStore.getState().clearReviews();
   });
 
   it('renders the selected buddy, score, balloons, and triggers navigation/controls', async () => {
@@ -87,6 +89,18 @@ describe('NovaGameplayScreen', () => {
 
     await fireEvent.press(getByTestId('rating-button'));
     expect(getByTestId('rating-modal')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('rating-star-5'));
+    await fireEvent.changeText(
+      getByTestId('rating-comment-input'),
+      'Great game',
+    );
+    await fireEvent.press(getByTestId('rating-submit-button'));
+    expect(useRatingStore.getState().reviews).toHaveLength(1);
+    expect(useRatingStore.getState().reviews[0]).toMatchObject({
+      stars: 5,
+      comment: 'Great game',
+    });
   });
 
   it('docks controls outside the playfield in portrait mode so they never overlap the buddy', async () => {

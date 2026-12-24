@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useRatingStore } from '@/store/useRatingStore';
 import { novaColors, novaRadius, novaSpacing, novaTypography } from '@/theme';
 
 import { NovaCameraBackground } from '../ar/NovaCameraBackground';
@@ -45,6 +46,7 @@ export function NovaGameplayScreen({
   const [buddyBob] = useState(() => new Animated.Value(0));
   const [isCelebrationDismissed, setIsCelebrationDismissed] = useState(false);
   const [isRatingVisible, setIsRatingVisible] = useState(false);
+  const addReview = useRatingStore((state) => state.addReview);
   const buddy = useMemo<MissionBuddy | undefined>(
     () => MISSION_BUDDIES.find((item) => item.id === selectedBuddyId),
     [selectedBuddyId],
@@ -280,6 +282,7 @@ export function NovaGameplayScreen({
             <RatingModal
               visible={isRatingVisible}
               onClose={handleCloseRating}
+              onSubmitRating={addReview}
             />
           </View>
         </SafeAreaView>
