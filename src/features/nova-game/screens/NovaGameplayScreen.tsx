@@ -15,6 +15,7 @@ import { NovaCameraBackground } from '../ar/NovaCameraBackground';
 import { BalloonBurst } from '../components/BalloonBurst';
 import { CelebrationModal } from '../components/CelebrationModal';
 import { FloatingBalloon } from '../components/FloatingBalloon';
+import { RatingModal } from '../components/RatingModal';
 import { NOVA_BALLOONS } from '../constants/balloon';
 import { MISSION_BUDDIES } from '../constants/missionBuddies';
 import { useNovaGameplay } from '../hooks/useNovaGameplay';
@@ -25,6 +26,7 @@ interface NovaGameplayScreenProps {
   fallbackBackground?: ImageSourcePropType;
   points?: number;
   onChangeBuddy?: () => void;
+  onOpenRating?: () => void;
   onPointsChange?: (points: number) => void;
 }
 
@@ -33,11 +35,13 @@ export function NovaGameplayScreen({
   fallbackBackground,
   points = 0,
   onChangeBuddy,
+  onOpenRating,
   onPointsChange,
 }: NovaGameplayScreenProps) {
   const game = useNovaGameplay(points);
   const [buddyBob] = useState(() => new Animated.Value(0));
   const [isCelebrationDismissed, setIsCelebrationDismissed] = useState(false);
+  const [isRatingVisible, setIsRatingVisible] = useState(false);
   const buddy = useMemo<MissionBuddy | undefined>(
     () => MISSION_BUDDIES.find((item) => item.id === selectedBuddyId),
     [selectedBuddyId],
@@ -55,6 +59,19 @@ export function NovaGameplayScreen({
     setIsCelebrationDismissed(false);
     resetGame();
   }, [resetGame]);
+
+  const handleOpenRating = useCallback(() => {
+    if (onOpenRating) {
+      onOpenRating();
+      return;
+    }
+
+    setIsRatingVisible(true);
+  }, [onOpenRating]);
+
+  const handleCloseRating = useCallback(() => {
+    setIsRatingVisible(false);
+  }, []);
 
   useEffect(() => {
     onPointsChange?.(game.score);
@@ -158,6 +175,32 @@ export function NovaGameplayScreen({
               />
             ))}
             <View style={styles.controlsPanel}>
+              <View style={styles.quickActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Restart game"
+                  onPress={handlePlayAgain}
+                  style={({ pressed }) => [
+                    styles.actionButton,
+                    pressed && styles.pressed,
+                  ]}
+                  testID="restart-game-button"
+                >
+                  <Text style={styles.actionButtonText}>↺ Restart</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Rate NOVA"
+                  onPress={handleOpenRating}
+                  style={({ pressed }) => [
+                    styles.actionButton,
+                    pressed && styles.pressed,
+                  ]}
+                  testID="rating-button"
+                >
+                  <Text style={styles.actionButtonText}>☆ Rating</Text>
+                </Pressable>
+              </View>
               <Text style={styles.gameInstructions}>
                 Blow to lift | tilt to steer
               </Text>
@@ -207,6 +250,10 @@ export function NovaGameplayScreen({
               points={game.score}
               onClose={handleCloseCelebration}
               onPlayAgain={handlePlayAgain}
+            />
+            <RatingModal
+              visible={isRatingVisible}
+              onClose={handleCloseRating}
             />
           </View>
         </SafeAreaView>
@@ -285,13 +332,37 @@ const styles = StyleSheet.create({
     width: 116,
   },
   controlsPanel: {
-    alignItems: 'center',
-    alignSelf: 'flex-end',
+    alignItems: 'flex-end',
     bottom: novaSpacing.md,
     maxWidth: 180,
     right: 14,
     position: 'absolute',
     zIndex: 30,
+  },
+  quickActions: {
+    gap: 10,
+    marginBottom: 12,
+    width: 132,
+  },
+  actionButton: {
+    alignItems: 'center',
+    backgroundColor: novaColors.brand.primary,
+    borderBottomColor: novaColors.shadow.primary,
+    borderBottomWidth: 3,
+    borderRadius: 11,
+    elevation: 4,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: novaSpacing.md,
+    shadowColor: novaColors.shadow.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+  },
+  actionButtonText: {
+    color: novaColors.text.inverse,
+    fontSize: novaTypography.fontSize.md,
+    fontWeight: '700',
   },
   gameInstructions: {
     backgroundColor: novaColors.surface.hudChip,
