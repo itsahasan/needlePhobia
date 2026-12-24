@@ -9,7 +9,7 @@ An interactive children's Augmented Reality (AR) mobile game built with **React 
 | Resource            | Link / Details                                                                 |
 | ------------------- | ------------------------------------------------------------------------------ |
 | **Repository**      | [github.com/itsahasan/needlePhobia](https://github.com/itsahasan/needlePhobia) |
-| **Project Board**   | _[Add GitHub Projects board link]_                                             |
+| **Project Board**   | https://trello.com/b/HTt1YTUw/novaarproject                                    |
 | **Figma Design**    | [docs/design/README.md](docs/design/README.md) _(add Figma URL inside)_        |
 | **Team Members**    | Ahasanul Rabbi Khan                                                            |
 | _                   |
