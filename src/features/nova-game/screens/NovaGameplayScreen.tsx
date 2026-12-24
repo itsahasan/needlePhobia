@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Animated,
   Pressable,
@@ -37,6 +37,7 @@ export function NovaGameplayScreen({
 }: NovaGameplayScreenProps) {
   const game = useNovaGameplay(points);
   const [buddyBob] = useState(() => new Animated.Value(0));
+  const [isCelebrationDismissed, setIsCelebrationDismissed] = useState(false);
   const buddy = useMemo<MissionBuddy | undefined>(
     () => MISSION_BUDDIES.find((item) => item.id === selectedBuddyId),
     [selectedBuddyId],
@@ -44,6 +45,16 @@ export function NovaGameplayScreen({
   const buddyImage = buddy?.image ?? MISSION_BUDDIES[0].image;
   const isMissionComplete =
     game.activeBalloonIds.size === 0 && game.bursts.length === 0;
+
+  const { reset: resetGame } = game;
+  const handleCloseCelebration = useCallback(() => {
+    setIsCelebrationDismissed(true);
+  }, []);
+
+  const handlePlayAgain = useCallback(() => {
+    setIsCelebrationDismissed(false);
+    resetGame();
+  }, [resetGame]);
 
   useEffect(() => {
     onPointsChange?.(game.score);
@@ -154,7 +165,13 @@ export function NovaGameplayScreen({
                 accessibilityRole="button"
                 accessibilityState={{ disabled: game.status === 'requesting' }}
                 disabled={game.status === 'requesting'}
-                onPress={game.status === 'active' ? game.stop : game.start}
+                onPress={
+                  isMissionComplete
+                    ? handlePlayAgain
+                    : game.status === 'active'
+                      ? game.stop
+                      : game.start
+                }
                 style={({ pressed }) => [
                   styles.micButton,
                   game.status === 'active' && styles.micButtonActive,
@@ -163,11 +180,13 @@ export function NovaGameplayScreen({
                 testID="blow-controls-button"
               >
                 <Text style={styles.micButtonText}>
-                  {game.status === 'requesting'
-                    ? 'Starting…'
-                    : game.status === 'active'
-                      ? 'Pause'
-                      : 'Start'}
+                  {isMissionComplete
+                    ? 'Play again'
+                    : game.status === 'requesting'
+                      ? 'Starting…'
+                      : game.status === 'active'
+                        ? 'Pause'
+                        : 'Start'}
                 </Text>
               </Pressable>
               {game.status === 'active' ? (
@@ -184,9 +203,10 @@ export function NovaGameplayScreen({
               ) : null}
             </View>
             <CelebrationModal
-              visible={isMissionComplete}
+              visible={isMissionComplete && !isCelebrationDismissed}
               points={game.score}
-              onPlayAgain={game.reset}
+              onClose={handleCloseCelebration}
+              onPlayAgain={handlePlayAgain}
             />
           </View>
         </SafeAreaView>
