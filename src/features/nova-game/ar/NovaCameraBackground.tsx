@@ -10,7 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { novaColors } from '@/theme';
+import { useNovaTheme } from '@/theme';
 
 interface NovaCameraBackgroundProps {
   fallbackSource?: ImageSourcePropType;
@@ -27,6 +27,7 @@ export function NovaCameraBackground({
   children,
   style,
 }: NovaCameraBackgroundProps) {
+  const { colors } = useNovaTheme();
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraAvailable, setCameraAvailable] = useState(Platform.OS !== 'web');
   const [cameraMountFailed, setCameraMountFailed] = useState(false);
@@ -92,7 +93,12 @@ export function NovaCameraBackground({
           style={[StyleSheet.absoluteFill, styles.fallbackImage]}
         />
       ) : (
-        <View style={[StyleSheet.absoluteFill, styles.placeholder]} />
+        <View
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: colors.surface.cameraPlaceholder },
+          ]}
+        />
       )}
       {children(!isUsingCamera)}
     </View>
@@ -107,8 +113,5 @@ const styles = StyleSheet.create({
   fallbackImage: {
     height: '100%',
     width: '100%',
-  },
-  placeholder: {
-    backgroundColor: novaColors.surface.cameraPlaceholder,
   },
 });

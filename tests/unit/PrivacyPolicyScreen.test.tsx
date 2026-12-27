@@ -5,6 +5,7 @@ import {
   PRIVACY_POLICY_LAST_UPDATED,
 } from '../../src/features/nova-game/constants/privacyPolicy';
 import { PrivacyPolicyScreen } from '../../src/features/nova-game/screens/PrivacyPolicyScreen';
+import { useDisplayPreferencesStore } from '../../src/store/useDisplayPreferencesStore';
 
 jest.mock('react-native-safe-area-context', () => {
   const { View } =
@@ -13,6 +14,10 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 describe('PrivacyPolicyScreen', () => {
+  beforeEach(() => {
+    useDisplayPreferencesStore.getState().resetPreferences();
+  });
+
   it('renders the heading, all six privacy points, and last updated date', async () => {
     const { getByTestId, getByText } = await render(
       <PrivacyPolicyScreen onBack={jest.fn()} />,
@@ -40,5 +45,6 @@ describe('PrivacyPolicyScreen', () => {
     await fireEvent.press(getByTestId('privacy-got-it-button'));
 
     expect(onBack).toHaveBeenCalledTimes(2);
+    expect(getByTestId('display-preferences-toggle')).toBeTruthy();
   });
 });

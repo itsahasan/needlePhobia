@@ -1,18 +1,28 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { novaColors, novaGradients, novaTypography } from '@/theme';
+import { novaTypography, useNovaTheme } from '@/theme';
 
 export function NovaBrand() {
+  const { colors, gradients, getTextStyle } = useNovaTheme();
+
   return (
     <View style={styles.container} accessibilityLabel="NOVA">
       <LinearGradient
-        colors={novaGradients.brandMark}
+        colors={gradients.brandMark}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.mark}
+        style={[styles.mark, { borderColor: colors.surface.white }]}
       />
-      <Text style={styles.wordmark}>NOVA</Text>
+      <Text
+        style={[
+          styles.wordmark,
+          { color: colors.brand.wordmark },
+          getTextStyle('800', novaTypography.fontSize.lg),
+        ]}
+      >
+        NOVA
+      </Text>
     </View>
   );
 }
@@ -24,14 +34,12 @@ const styles = StyleSheet.create({
     gap: 9,
   },
   mark: {
-    borderColor: novaColors.surface.white,
     borderRadius: 20,
     borderWidth: 1,
     height: 21,
     width: 21,
   },
   wordmark: {
-    color: novaColors.brand.wordmark,
     fontSize: novaTypography.fontSize.lg,
     fontWeight: '800',
     letterSpacing: 0.6,

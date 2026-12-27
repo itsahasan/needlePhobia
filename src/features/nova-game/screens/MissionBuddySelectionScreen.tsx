@@ -10,12 +10,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  novaColors,
-  novaGradients,
-  novaSpacing,
-  novaTypography,
-} from '@/theme';
+import { DisplayPreferencesToggle } from '@/components/common/DisplayPreferencesToggle';
+import { novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 import { MissionBuddyCard } from '../components/MissionBuddyCard';
 import { NovaBrand } from '../components/NovaBrand';
@@ -33,6 +29,7 @@ export function MissionBuddySelectionScreen({
   onContinue,
   onOpenPrivacyPolicy,
 }: MissionBuddySelectionScreenProps) {
+  const { colors, gradients, getTextStyle } = useNovaTheme();
   const { width: screenWidth } = useWindowDimensions();
   const [selectedBuddyId, setSelectedBuddyId] = useState<string | null>(null);
 
@@ -63,26 +60,58 @@ export function MissionBuddySelectionScreen({
 
   return (
     <LinearGradient
-      colors={novaGradients.screenBackground}
+      colors={gradients.screenBackground}
       locations={[0, 0.42, 0.72, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.gradient}
     >
-      <View pointerEvents="none" style={styles.topOrb} />
-      <View pointerEvents="none" style={styles.bottomOrb} />
+      <View
+        pointerEvents="none"
+        style={[styles.topOrb, { borderColor: colors.border.orb }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.bottomOrb, { borderColor: colors.border.orb }]}
+      />
 
       <SafeAreaView style={styles.safeArea}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          <View style={styles.topActionsRow}>
+            <DisplayPreferencesToggle />
+          </View>
+
           <View style={styles.header}>
             <NovaBrand />
 
-            <Text style={styles.eyebrow}>Your adventure starts here</Text>
-            <Text style={styles.title}>Choose your mission buddy</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.eyebrow,
+                { color: colors.brand.accent },
+                getTextStyle('600', novaTypography.fontSize.md),
+              ]}
+            >
+              Your adventure starts here
+            </Text>
+            <Text
+              style={[
+                styles.title,
+                { color: colors.text.heading },
+                getTextStyle('800', novaTypography.fontSize.title),
+              ]}
+            >
+              Choose your mission buddy
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: colors.text.primary },
+                getTextStyle('400', 15),
+              ]}
+            >
               Pick the character that feels right for you. You can change it
               later.
             </Text>
@@ -144,14 +173,20 @@ export function MissionBuddySelectionScreen({
               <LinearGradient
                 colors={
                   selectedBuddyId
-                    ? novaGradients.primaryButton
-                    : novaGradients.primaryButtonDisabled
+                    ? gradients.primaryButton
+                    : gradients.primaryButtonDisabled
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>
+                <Text
+                  style={[
+                    styles.buttonText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', 17),
+                  ]}
+                >
                   {selectedBuddy
                     ? `Continue with ${selectedBuddy.name}`
                     : 'Choose a buddy to continue'}
@@ -159,7 +194,13 @@ export function MissionBuddySelectionScreen({
               </LinearGradient>
             </Pressable>
 
-            <Text style={styles.privacyNote}>
+            <Text
+              style={[
+                styles.privacyNote,
+                { color: colors.text.primary },
+                getTextStyle('400', novaTypography.fontSize.sm),
+              ]}
+            >
               No personal information is required.
             </Text>
 
@@ -175,8 +216,21 @@ export function MissionBuddySelectionScreen({
                 ]}
                 testID="privacy-policy-link"
               >
-                <View style={styles.privacyLinkAccent} />
-                <Text style={styles.privacyLinkText}>Privacy Policy</Text>
+                <View
+                  style={[
+                    styles.privacyLinkAccent,
+                    { backgroundColor: colors.brand.primary },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.privacyLinkText,
+                    { color: colors.text.heading },
+                    getTextStyle('700', novaTypography.fontSize.sm),
+                  ]}
+                >
+                  Privacy Policy
+                </Text>
               </Pressable>
             ) : null}
           </View>
@@ -197,8 +251,13 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 28,
   },
+  topActionsRow: {
+    alignItems: 'flex-end',
+    paddingHorizontal: novaSpacing.lg,
+    paddingTop: novaSpacing.sm,
+    width: '100%',
+  },
   topOrb: {
-    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     height: 430,
@@ -208,7 +267,6 @@ const styles = StyleSheet.create({
     width: 430,
   },
   bottomOrb: {
-    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     bottom: -300,
@@ -220,17 +278,15 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     paddingHorizontal: novaSpacing.lg,
-    paddingTop: 18,
+    paddingTop: 10,
   },
   eyebrow: {
-    color: novaColors.brand.accent,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
-    marginTop: 28,
+    marginTop: 22,
     textAlign: 'center',
   },
   title: {
-    color: novaColors.text.heading,
     fontSize: novaTypography.fontSize.title,
     fontWeight: '800',
     letterSpacing: -0.8,
@@ -239,7 +295,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: novaColors.text.primary,
     fontSize: 15,
     lineHeight: 23,
     marginTop: novaSpacing.md,
@@ -285,13 +340,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   buttonText: {
-    color: novaColors.text.inverse,
     fontSize: 17,
     fontWeight: '700',
     textAlign: 'center',
   },
   privacyNote: {
-    color: novaColors.text.primary,
     fontSize: novaTypography.fontSize.sm,
     marginTop: 18,
     textAlign: 'center',
@@ -306,13 +359,11 @@ const styles = StyleSheet.create({
     paddingVertical: novaSpacing.xs,
   },
   privacyLinkAccent: {
-    backgroundColor: novaColors.brand.primary,
     borderRadius: 2,
     height: 16,
     width: 2.5,
   },
   privacyLinkText: {
-    color: novaColors.text.heading,
     fontSize: novaTypography.fontSize.sm,
     fontWeight: '700',
   },

@@ -10,13 +10,7 @@ import {
   View,
 } from 'react-native';
 
-import {
-  novaColors,
-  novaGradients,
-  novaRadius,
-  novaSpacing,
-  novaTypography,
-} from '@/theme';
+import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 export interface RatingFeedback {
   stars: number;
@@ -37,6 +31,7 @@ export const RatingModal = memo(function RatingModal({
   onClose,
   onSubmitRating,
 }: RatingModalProps) {
+  const { colors, gradients, getTextStyle } = useNovaTheme();
   const [selectedStars, setSelectedStars] = useState(0);
   const [comment, setComment] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -72,10 +67,21 @@ export const RatingModal = memo(function RatingModal({
     <KeyboardAvoidingView
       accessibilityViewIsModal
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.backdrop}
+      style={[
+        styles.backdrop,
+        { backgroundColor: colors.surface.modalBackdrop },
+      ]}
       testID="rating-modal"
     >
-      <View style={styles.card}>
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface.white,
+            shadowColor: colors.shadow.modal,
+          },
+        ]}
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close rating popup"
@@ -83,18 +89,49 @@ export const RatingModal = memo(function RatingModal({
           onPress={handleClose}
           style={({ pressed }) => [
             styles.closeButton,
+            { backgroundColor: colors.surface.pill },
             pressed && styles.pressed,
           ]}
           testID="rating-close-button"
         >
-          <Text style={styles.closeButtonText}>✕</Text>
+          <Text
+            style={[
+              styles.closeButtonText,
+              { color: colors.text.primary },
+              getTextStyle('700', novaTypography.fontSize.md),
+            ]}
+          >
+            ✕
+          </Text>
         </Pressable>
 
         {submitted ? (
           <>
-            <Text style={styles.eyebrow}>Thank you!</Text>
-            <Text style={styles.title}>You rated {selectedStars} ★</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.eyebrow,
+                { color: colors.brand.accent },
+                getTextStyle('600', novaTypography.fontSize.md),
+              ]}
+            >
+              Thank you!
+            </Text>
+            <Text
+              style={[
+                styles.title,
+                { color: colors.text.heading },
+                getTextStyle('800', 26),
+              ]}
+            >
+              You rated {selectedStars} ★
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: colors.text.primary },
+                getTextStyle('400', 15),
+              ]}
+            >
               Your anonymous feedback helps us make NOVA calmer and more fun.
             </Text>
             <Pressable
@@ -103,24 +140,47 @@ export const RatingModal = memo(function RatingModal({
               onPress={handleClose}
               style={({ pressed }) => [
                 styles.primaryButton,
+                { shadowColor: colors.shadow.primary },
                 pressed && styles.pressed,
               ]}
               testID="rating-done-button"
             >
               <LinearGradient
-                colors={novaGradients.celebrationButton}
+                colors={gradients.celebrationButton}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>Back to game</Text>
+                <Text
+                  style={[
+                    styles.buttonText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', novaTypography.fontSize.lg),
+                  ]}
+                >
+                  Back to game
+                </Text>
               </LinearGradient>
             </Pressable>
           </>
         ) : (
           <>
-            <Text style={styles.title}>Rate Your Experience</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.title,
+                { color: colors.text.heading },
+                getTextStyle('800', 26),
+              ]}
+            >
+              Rate Your Experience
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: colors.text.primary },
+                getTextStyle('400', 15),
+              ]}
+            >
               How did NOVA feel today? Tap a star.
             </Text>
 
@@ -144,7 +204,11 @@ export const RatingModal = memo(function RatingModal({
                     <Text
                       style={[
                         styles.starIcon,
-                        isFilled && styles.starIconFilled,
+                        {
+                          color: isFilled
+                            ? colors.brand.star
+                            : colors.brand.accentStrong,
+                        },
                       ]}
                     >
                       {isFilled ? '★' : '☆'}
@@ -154,35 +218,83 @@ export const RatingModal = memo(function RatingModal({
               })}
             </View>
 
-            <View style={styles.divider} />
+            <View
+              style={[styles.divider, { backgroundColor: colors.surface.pill }]}
+            />
 
             <View style={styles.commentSection}>
               <View style={styles.commentHeader}>
-                <Text style={styles.commentLabel}>Tell us more</Text>
-                <View style={styles.optionalPill}>
-                  <Text style={styles.optionalText}>Optional</Text>
+                <Text
+                  style={[
+                    styles.commentLabel,
+                    { color: colors.text.heading },
+                    getTextStyle('700', novaTypography.fontSize.md),
+                  ]}
+                >
+                  Tell us more
+                </Text>
+                <View
+                  style={[
+                    styles.optionalPill,
+                    { backgroundColor: colors.surface.pill },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.optionalText,
+                      { color: colors.brand.accentDark },
+                      getTextStyle('600', 12),
+                    ]}
+                  >
+                    Optional
+                  </Text>
                 </View>
               </View>
 
-              <View style={styles.commentBox}>
+              <View
+                style={[
+                  styles.commentBox,
+                  {
+                    backgroundColor: colors.surface.inputBackground,
+                    borderColor: colors.border.card,
+                  },
+                ]}
+              >
                 <TextInput
                   accessibilityLabel="Tell us more (optional)"
                   maxLength={MAX_COMMENT_LENGTH}
                   multiline
                   onChangeText={handleCommentChange}
                   placeholder="What did you like? What could be better?"
-                  placeholderTextColor={novaColors.text.muted}
-                  style={styles.commentInput}
+                  placeholderTextColor={colors.text.muted}
+                  style={[
+                    styles.commentInput,
+                    { color: colors.text.heading },
+                    getTextStyle('400', novaTypography.fontSize.sm),
+                  ]}
                   testID="rating-comment-input"
                   textAlignVertical="top"
                   value={comment}
                 />
-                <Text style={styles.charCount} testID="rating-char-count">
+                <Text
+                  style={[
+                    styles.charCount,
+                    { color: colors.text.secondary },
+                    getTextStyle('400', 12),
+                  ]}
+                  testID="rating-char-count"
+                >
                   {comment.length} / {MAX_COMMENT_LENGTH}
                 </Text>
               </View>
 
-              <Text style={styles.privacyReminder}>
+              <Text
+                style={[
+                  styles.privacyReminder,
+                  { color: colors.text.secondary },
+                  getTextStyle('400', 12),
+                ]}
+              >
                 Please don&apos;t include your name or other personal details.
               </Text>
             </View>
@@ -195,6 +307,7 @@ export const RatingModal = memo(function RatingModal({
               onPress={handleSubmit}
               style={({ pressed }) => [
                 styles.primaryButton,
+                { shadowColor: colors.shadow.primary },
                 selectedStars === 0 && styles.disabledButton,
                 pressed && styles.pressed,
               ]}
@@ -203,14 +316,22 @@ export const RatingModal = memo(function RatingModal({
               <LinearGradient
                 colors={
                   selectedStars > 0
-                    ? novaGradients.celebrationButton
-                    : novaGradients.primaryButtonDisabled
+                    ? gradients.celebrationButton
+                    : gradients.primaryButtonDisabled
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.buttonGradient}
               >
-                <Text style={styles.buttonText}>Submit review</Text>
+                <Text
+                  style={[
+                    styles.buttonText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', novaTypography.fontSize.lg),
+                  ]}
+                >
+                  Submit review
+                </Text>
               </LinearGradient>
             </Pressable>
           </>
@@ -224,20 +345,17 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
-    backgroundColor: novaColors.surface.modalBackdrop,
     justifyContent: 'center',
     paddingHorizontal: novaSpacing.lg,
     zIndex: 55,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.white,
     borderRadius: novaRadius.xl,
     elevation: 10,
     maxWidth: 420,
     paddingHorizontal: 26,
     paddingVertical: 28,
-    shadowColor: novaColors.shadow.modal,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.2,
     shadowRadius: 24,
@@ -245,7 +363,6 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.pill,
     borderRadius: novaRadius.pill,
     height: 36,
     justifyContent: 'center',
@@ -256,20 +373,17 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   closeButtonText: {
-    color: novaColors.text.primary,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
     lineHeight: 18,
   },
   eyebrow: {
-    color: novaColors.brand.accent,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
     marginTop: novaSpacing.xs,
     textAlign: 'center',
   },
   title: {
-    color: novaColors.text.heading,
     fontSize: 26,
     fontWeight: '800',
     letterSpacing: -0.5,
@@ -277,7 +391,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: novaColors.text.primary,
     fontSize: 15,
     lineHeight: 22,
     marginTop: 6,
@@ -295,14 +408,9 @@ const styles = StyleSheet.create({
     width: 46,
   },
   starIcon: {
-    color: novaColors.brand.accentStrong,
     fontSize: 38,
   },
-  starIconFilled: {
-    color: novaColors.brand.star,
-  },
   divider: {
-    backgroundColor: novaColors.surface.pill,
     height: 1,
     marginVertical: 18,
     width: '100%',
@@ -317,24 +425,19 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   commentLabel: {
-    color: novaColors.text.heading,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
   optionalPill: {
-    backgroundColor: novaColors.surface.pill,
     borderRadius: novaRadius.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
   optionalText: {
-    color: novaColors.brand.accentDark,
     fontSize: 12,
     fontWeight: '600',
   },
   commentBox: {
-    backgroundColor: '#F7F6FF',
-    borderColor: novaColors.border.card,
     borderRadius: 14,
     borderWidth: 1,
     minHeight: 92,
@@ -343,20 +446,17 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   commentInput: {
-    color: novaColors.text.heading,
     fontSize: novaTypography.fontSize.sm,
     minHeight: 56,
     padding: 0,
   },
   charCount: {
     bottom: 8,
-    color: novaColors.text.secondary,
     fontSize: 12,
     position: 'absolute',
     right: 12,
   },
   privacyReminder: {
-    color: novaColors.text.secondary,
     fontSize: 12,
     marginTop: 8,
   },
@@ -365,7 +465,6 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginTop: 20,
     overflow: 'hidden',
-    shadowColor: novaColors.shadow.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.28,
     shadowRadius: 10,
@@ -382,7 +481,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   buttonText: {
-    color: novaColors.text.inverse,
     fontSize: novaTypography.fontSize.lg,
     fontWeight: '700',
   },

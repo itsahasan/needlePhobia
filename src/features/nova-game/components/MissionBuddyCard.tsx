@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { novaColors, novaRadius, novaSpacing, novaTypography } from '@/theme';
+import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 import type { MissionBuddy } from '../types/missionBuddy.types';
 
@@ -20,6 +20,12 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
   width,
   large = false,
 }: MissionBuddyCardProps) {
+  const { colors, getTextStyle, isDarkMode } = useNovaTheme();
+  const themedAvatarColor =
+    isDarkMode && buddy.id in colors.buddyAvatar
+      ? colors.buddyAvatar[buddy.id as keyof typeof colors.buddyAvatar]
+      : buddy.avatarBackgroundColor;
+
   return (
     <Pressable
       accessibilityRole="radio"
@@ -28,9 +34,19 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
       onPress={() => onPress(buddy.id)}
       style={({ pressed }) => [
         styles.card,
-        { width },
+        {
+          backgroundColor: colors.surface.white,
+          borderColor: colors.border.card,
+          width,
+        },
         large && styles.largeCard,
-        selected && styles.selectedCard,
+        selected && [
+          styles.selectedCard,
+          {
+            borderColor: colors.brand.accentStrong,
+            shadowColor: colors.shadow.accent,
+          },
+        ],
         pressed && styles.pressedCard,
       ]}
       testID={`mission-buddy-${buddy.id}`}
@@ -38,7 +54,7 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
       <View
         style={[
           styles.avatar,
-          { backgroundColor: buddy.avatarBackgroundColor },
+          { backgroundColor: themedAvatarColor },
           large && styles.largeAvatar,
         ]}
         accessibilityElementsHidden
@@ -52,21 +68,58 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
         />
       </View>
 
-      <Text style={[styles.name, large && styles.largeName]}>{buddy.name}</Text>
+      <Text
+        style={[
+          styles.name,
+          { color: colors.text.primary },
+          large && styles.largeName,
+          getTextStyle('800', large ? 30 : novaTypography.fontSize.xl),
+        ]}
+      >
+        {buddy.name}
+      </Text>
 
       <View
         style={[
           styles.agePill,
+          {
+            backgroundColor: colors.surface.pill,
+            borderColor: colors.border.pill,
+          },
           large && styles.largeAgePill,
-          selected && styles.selectedAgePill,
+          selected && {
+            backgroundColor: colors.surface.pillSelected,
+            borderColor: colors.brand.accentStrong,
+          },
         ]}
       >
-        <Text style={styles.ageText}>{buddy.ageRange}</Text>
+        <Text
+          style={[
+            styles.ageText,
+            { color: colors.brand.accentDark },
+            getTextStyle('600', novaTypography.fontSize.lg),
+          ]}
+        >
+          {buddy.ageRange}
+        </Text>
       </View>
 
       {selected ? (
-        <View style={styles.selectedIndicator}>
-          <Text style={styles.selectedIndicatorText}>Selected</Text>
+        <View
+          style={[
+            styles.selectedIndicator,
+            { backgroundColor: colors.brand.accentStrong },
+          ]}
+        >
+          <Text
+            style={[
+              styles.selectedIndicatorText,
+              { color: colors.text.inverse },
+              getTextStyle('700', novaTypography.fontSize.xs),
+            ]}
+          >
+            Selected
+          </Text>
         </View>
       ) : null}
     </Pressable>
@@ -76,8 +129,6 @@ export const MissionBuddyCard = memo(function MissionBuddyCard({
 const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.white,
-    borderColor: novaColors.border.card,
     borderRadius: novaRadius.xl,
     borderWidth: 1,
     justifyContent: 'flex-start',
@@ -91,9 +142,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   selectedCard: {
-    borderColor: novaColors.brand.accentStrong,
     borderWidth: 2,
-    shadowColor: novaColors.shadow.accent,
     shadowOffset: { width: 0, height: 7 },
     shadowOpacity: 0.14,
     shadowRadius: 12,
@@ -125,7 +174,6 @@ const styles = StyleSheet.create({
     width: 212,
   },
   name: {
-    color: novaColors.text.primary,
     fontSize: novaTypography.fontSize.xl,
     fontWeight: '800',
     marginTop: 10,
@@ -137,8 +185,6 @@ const styles = StyleSheet.create({
   },
   agePill: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.pill,
-    borderColor: novaColors.border.pill,
     borderRadius: novaSpacing.lg,
     borderWidth: 1,
     justifyContent: 'center',
@@ -151,24 +197,17 @@ const styles = StyleSheet.create({
     marginTop: novaSpacing.md,
     minHeight: 42,
   },
-  selectedAgePill: {
-    backgroundColor: novaColors.surface.pillSelected,
-    borderColor: novaColors.brand.accentStrong,
-  },
   ageText: {
-    color: novaColors.brand.accentDark,
     fontSize: novaTypography.fontSize.lg,
     fontWeight: '600',
   },
   selectedIndicator: {
-    backgroundColor: novaColors.brand.accentStrong,
     borderRadius: novaRadius.md,
     marginTop: 10,
     paddingHorizontal: 12,
     paddingVertical: novaSpacing.xs,
   },
   selectedIndicatorText: {
-    color: novaColors.text.inverse,
     fontSize: novaTypography.fontSize.xs,
     fontWeight: '700',
   },
