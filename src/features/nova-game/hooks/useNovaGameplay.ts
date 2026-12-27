@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NOVA_BALLOONS } from '../constants/balloon';
-import { useBlowControls } from '../blowing/hooks/useBlowControls';
+import { useBlowControls } from './useBlowControls';
 import {
   didBuddyHitBalloon,
   deflectBuddyFromBalloon,

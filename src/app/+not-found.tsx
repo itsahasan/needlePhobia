@@ -1,17 +1,37 @@
 import { Link, Stack } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { novaColors, novaSpacing, novaTypography } from '@/theme';
+import { novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 export default function NotFoundScreen() {
+  const { colors, getTextStyle } = useNovaTheme();
+
   return (
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
+      <View
+        style={[styles.container, { backgroundColor: colors.surface.white }]}
+      >
+        <Text
+          style={[
+            styles.title,
+            { color: colors.text.heading },
+            getTextStyle('700', 20),
+          ]}
+        >
+          This screen doesn&apos;t exist.
+        </Text>
 
         <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+          <Text
+            style={[
+              styles.linkText,
+              { color: colors.brand.primary },
+              getTextStyle('600', novaTypography.fontSize.sm),
+            ]}
+          >
+            Go to home screen!
+          </Text>
         </Link>
       </View>
     </>
@@ -23,11 +43,9 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: novaColors.surface.white,
     padding: novaSpacing.lg,
   },
   title: {
-    color: novaColors.text.heading,
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -37,7 +55,6 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: novaTypography.fontSize.sm,
-    color: novaColors.brand.primary,
     fontWeight: '600',
   },
 });

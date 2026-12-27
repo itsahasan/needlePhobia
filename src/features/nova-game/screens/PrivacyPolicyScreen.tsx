@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   backButtonGradient: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: novaSpacing.md,
     paddingVertical: 10,
   },

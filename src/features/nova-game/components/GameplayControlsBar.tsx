@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
-import type { BlowControls } from '../blowing/hooks/useBlowControls';
+import type { BlowControls } from '../hooks/useBlowControls';
 
 interface GameplayControlsBarProps {
   isCompactLayout: boolean;
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     elevation: 4,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 48,
     paddingHorizontal: novaSpacing.md,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.24,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     borderRadius: novaRadius.lg,
     elevation: 3,
     justifyContent: 'center',
-    minHeight: 44,
+    minHeight: 48,
     minWidth: 104,
     paddingHorizontal: novaSpacing.md,
   },

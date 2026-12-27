@@ -12,7 +12,6 @@ An interactive children's Augmented Reality (AR) mobile game built with **React 
 | **Project Board**   | https://trello.com/b/HTt1YTUw/novaarproject                                    |
 | **Figma Design**    | [docs/design/README.md](docs/design/README.md) _(add Figma URL inside)_        |
 | **Team Members**    | Ahasanul Rabbi Khan                                                            |
-| _                   |
 | **Project Context** | [NOVA_PROJECT_CONTEXT.md](NOVA_PROJECT_CONTEXT.md) · [AGENTS.md](AGENTS.md)    |
 | **Game Design**     | [docs/game-design.md](docs/game-design.md)                                     |
 
@@ -25,6 +24,7 @@ An interactive children's Augmented Reality (AR) mobile game built with **React 
 - **On-Device Blow Detection:** Streams mono `48 kHz` `float32` PCM locally via `expo-audio` and distinguishes sustained blowing from background noise or speech (`BlowDetector`) without recording or uploading audio.
 - **Gyroscope Steering:** Maps relative device tilt (`expo-sensors` `DeviceMotion`) to horizontal and depth steering.
 - **Physics, Bursts & Celebration:** Normalized 3D-depth movement, boundary bounce, balloon popping with particle/firework effects (50-point balloons), and a **"Hooray!"** completion modal with score summary and **Play again** reset.
+- **Display Accessibility:** Instant top-corner **Light / Dark mode** and **Bold text** toggles shared across all screens and modals via volatile in-memory state.
 
 ---
 
@@ -33,7 +33,7 @@ An interactive children's Augmented Reality (AR) mobile game built with **React 
 - **Framework:** React Native `0.88` · Expo SDK `~58` · React `19` · TypeScript `~6` (strict mode)
 - **Navigation & UI:** Expo Router (typed routes) · `expo-linear-gradient` · `react-native-safe-area-context` · React Native `StyleSheet`
 - **Device Hardware:** `expo-camera` · `expo-audio` · `expo-sensors`
-- **State:** React Hooks & Refs (`zustand` installed for future global state)
+- **State:** React Hooks & Refs + volatile **Zustand** stores (`useDisplayPreferencesStore`, `useRatingStore`)
 - **Quality & Testing:** Jest (`jest-expo`) · React Native Testing Library · ESLint 9 · Prettier · GitHub Actions CI
 
 ---
@@ -109,17 +109,17 @@ needlePhobia_ar/
 │   │   ├── _layout.tsx               # Root stack, splash screen, fonts & theme
 │   │   ├── +not-found.tsx            # Fallback 404 route
 │   │   └── (tabs)/                   # Full-screen NOVA tab route
-│   ├── hooks/                        # Shared platform color-scheme hook
-│   ├── store/                        # Volatile Zustand stores (anonymous session ratings)
-│   ├── theme/                        # Centralized Figma design tokens (colors, gradients, spacing, radii)
+│   ├── components/common/            # App-wide reusable UI (DisplayPreferencesToggle)
+│   ├── store/                        # Volatile Zustand stores (display preferences & anonymous session ratings)
+│   ├── theme/                        # Centralized Figma design tokens, dark palette & useNovaTheme hook
 │   └── features/nova-game/           # Main NOVA Game feature module
-│       ├── ar/                       # Rear camera backdrop + fallback wrapper
-│       ├── blowing/                  # On-device BlowDetector service & useBlowControls hook
+│       ├── ar/                       # Rear camera backdrop + fallback adapter
 │       ├── components/               # FloatingBalloon, BalloonBurst, CelebrationModal, GameplayControlsBar, RatingModal, MissionBuddyCard, NovaBrand
 │       ├── constants/                # Balloon field config, mission buddies & privacy policy content
-│       ├── hooks/                    # useNovaGameplay 60fps loop, collisions & scoring
+│       ├── hooks/                    # useNovaGameplay 60fps loop & useBlowControls sensor/audio hook
 │       ├── physics/                  # Pure movement, bounce & collision math (novaPhysics.ts)
 │       ├── screens/                  # MissionBuddySelectionScreen, NovaGameplayScreen & PrivacyPolicyScreen
+│       ├── services/                 # Pure on-device BlowDetector audio analysis service
 │       ├── types/                    # TypeScript interfaces
 │       └── utils/                    # Color & helper utilities
 └── tests/

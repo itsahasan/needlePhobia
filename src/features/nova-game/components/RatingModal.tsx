@@ -364,12 +364,12 @@ const styles = StyleSheet.create({
   closeButton: {
     alignItems: 'center',
     borderRadius: novaRadius.pill,
-    height: 36,
+    height: 44,
     justifyContent: 'center',
     position: 'absolute',
-    right: 14,
-    top: 14,
-    width: 36,
+    right: 12,
+    top: 12,
+    width: 44,
     zIndex: 2,
   },
   closeButtonText: {

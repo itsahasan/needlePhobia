@@ -73,9 +73,9 @@ Main loop (every frame while status === 'active')
 
 | ID       | Name         | Target Age | Theme Color | Asset                                    |
 | -------- | ------------ | ---------- | ----------- | ---------------------------------------- |
-| `breeze` | Breeze Buddy | Age 5–8    | `#DDF5FF`   | `assets/images/buddies/breeze-buddy.png` |
-| `comet`  | Comet Scout  | Age 9–12   | `#FFE7D6`   | `assets/images/buddies/comet-scout.png`  |
-| `glow`   | Glow Puff    | Age 12–18  | `#EFE6FF`   | `assets/images/buddies/glow-puff.png`    |
+| `breeze` | Breeze Buddy | Age 5–7    | `#DDF5FF`   | `assets/images/buddies/breeze-buddy.png` |
+| `comet`  | Comet Scout  | Age 8–10   | `#FFE7D6`   | `assets/images/buddies/comet-scout.png`  |
+| `glow`   | Glow Puff    | Age 11–12  | `#EFE6FF`   | `assets/images/buddies/glow-puff.png`    |
 
 ### Balloon Field & Points (`balloon.ts`)
 

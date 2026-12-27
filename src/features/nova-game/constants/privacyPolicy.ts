@@ -11,7 +11,7 @@ export const PRIVACY_POLICY_ITEMS: readonly PrivacyPolicyItem[] = [
     number: 1,
     title: 'What we collect',
     description:
-      'Nothing personal. No name, birthday, photo, email or account. The optional visit code only links a session for your care team.',
+      'Nothing personal. No name, birthday, photo, email, visit code, or account is required to play NOVA.',
   },
   {
     number: 2,

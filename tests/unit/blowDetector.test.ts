@@ -1,4 +1,4 @@
-import { BlowDetector } from '../../src/features/nova-game/blowing/services/blowDetector';
+import { BlowDetector } from '../../src/features/nova-game/services/blowDetector';
 
 const SAMPLE_RATE = 48000;
 
