@@ -1,7 +1,7 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Text, View } from '@/components/common/Themed';
+import { novaColors, novaSpacing, novaTypography } from '@/theme';
 
 export default function NotFoundScreen() {
   return (
@@ -23,9 +23,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    backgroundColor: novaColors.surface.white,
+    padding: novaSpacing.lg,
   },
   title: {
+    color: novaColors.text.heading,
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -34,7 +36,8 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
+    fontSize: novaTypography.fontSize.sm,
+    color: novaColors.brand.primary,
+    fontWeight: '600',
   },
 });

@@ -1,8 +1,11 @@
 import { fireEvent, render, within } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { NOVA_BALLOONS } from '../../src/features/nova-game/constants/balloon';
 import { NovaGameplayScreen } from '../../src/features/nova-game/screens/NovaGameplayScreen';
+import { useDisplayPreferencesStore } from '../../src/store/useDisplayPreferencesStore';
 import { useRatingStore } from '../../src/store/useRatingStore';
+import { novaDarkColors } from '../../src/theme';
 
 const mockStreamStart = jest.fn().mockResolvedValue(undefined);
 const mockStreamStop = jest.fn();
@@ -56,6 +59,7 @@ describe('NovaGameplayScreen', () => {
     mockStreamStart.mockClear();
     mockStreamStop.mockClear();
     useRatingStore.getState().clearReviews();
+    useDisplayPreferencesStore.getState().resetPreferences();
   });
 
   it('renders the selected buddy, score, balloons, and triggers navigation/controls', async () => {
@@ -113,5 +117,23 @@ describe('NovaGameplayScreen', () => {
     expect(
       within(playfield).queryByTestId('gameplay-controls-panel'),
     ).toBeNull();
+  });
+
+  it('toggles Bold text and Dark mode from the top-corner preferences pill', async () => {
+    const { getByTestId, getByText } = await render(
+      <NovaGameplayScreen selectedBuddyId="breeze" points={40} />,
+    );
+
+    expect(getByTestId('display-preferences-toggle')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('bold-text-toggle'));
+    expect(
+      StyleSheet.flatten(getByText('40 Points').props.style).fontWeight,
+    ).toBe('900');
+
+    await fireEvent.press(getByTestId('dark-mode-toggle'));
+    expect(StyleSheet.flatten(getByText('40 Points').props.style).color).toBe(
+      novaDarkColors.text.score,
+    );
   });
 });

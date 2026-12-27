@@ -2,13 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { memo, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import {
-  novaColors,
-  novaGradients,
-  novaRadius,
-  novaSpacing,
-  novaTypography,
-} from '@/theme';
+import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 interface CelebrationModalProps {
   visible: boolean;
@@ -20,24 +14,24 @@ interface CelebrationModalProps {
 const SPARKLES = [
   {
     char: '★',
-    color: novaColors.sparkle.lavender,
+    colorKey: 'lavender',
     top: 28,
     left: 26,
     size: 18,
   },
-  { char: '✦', color: novaColors.sparkle.gold, top: 14, left: 66, size: 12 },
-  { char: '✦', color: novaColors.sparkle.gold, top: 76, left: 36, size: 13 },
-  { char: '★', color: novaColors.sparkle.gold, top: 180, left: 20, size: 14 },
-  { char: '✦', color: novaColors.sparkle.mint, top: 4, right: 148, size: 18 },
-  { char: '★', color: novaColors.sparkle.gold, top: 14, right: 60, size: 14 },
+  { char: '✦', colorKey: 'gold', top: 14, left: 66, size: 12 },
+  { char: '✦', colorKey: 'gold', top: 76, left: 36, size: 13 },
+  { char: '★', colorKey: 'gold', top: 180, left: 20, size: 14 },
+  { char: '✦', colorKey: 'mint', top: 4, right: 148, size: 18 },
+  { char: '★', colorKey: 'gold', top: 14, right: 60, size: 14 },
   {
     char: '★',
-    color: novaColors.sparkle.lavender,
+    colorKey: 'lavender',
     top: 54,
     right: 44,
     size: 18,
   },
-  { char: '✦', color: novaColors.sparkle.mint, top: 152, right: 24, size: 18 },
+  { char: '✦', colorKey: 'mint', top: 152, right: 24, size: 18 },
 ] as const;
 
 export const CelebrationModal = memo(function CelebrationModal({
@@ -46,6 +40,7 @@ export const CelebrationModal = memo(function CelebrationModal({
   onPlayAgain,
   onClose,
 }: CelebrationModalProps) {
+  const { colors, gradients, getTextStyle } = useNovaTheme();
   const [scale] = useState(() => new Animated.Value(0.85));
   const [opacity] = useState(() => new Animated.Value(0));
 
@@ -81,10 +76,22 @@ export const CelebrationModal = memo(function CelebrationModal({
   return (
     <Animated.View
       accessibilityViewIsModal
-      style={[styles.backdrop, { opacity }]}
+      style={[
+        styles.backdrop,
+        { backgroundColor: colors.surface.modalBackdrop, opacity },
+      ]}
       testID="celebration-modal"
     >
-      <Animated.View style={[styles.card, { transform: [{ scale }] }]}>
+      <Animated.View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.surface.white,
+            shadowColor: colors.shadow.modal,
+            transform: [{ scale }],
+          },
+        ]}
+      >
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           {SPARKLES.map((sparkle, index) => (
             <Text
@@ -92,7 +99,7 @@ export const CelebrationModal = memo(function CelebrationModal({
               style={[
                 styles.sparkle,
                 {
-                  color: sparkle.color,
+                  color: colors.sparkle[sparkle.colorKey],
                   fontSize: sparkle.size,
                   top: sparkle.top,
                   ...('left' in sparkle
@@ -113,11 +120,20 @@ export const CelebrationModal = memo(function CelebrationModal({
           onPress={onClose}
           style={({ pressed }) => [
             styles.closeButton,
+            { backgroundColor: colors.surface.pill },
             pressed && styles.pressed,
           ]}
           testID="celebration-close-button"
         >
-          <Text style={styles.closeButtonText}>✕</Text>
+          <Text
+            style={[
+              styles.closeButtonText,
+              { color: colors.text.primary },
+              getTextStyle('700', novaTypography.fontSize.md),
+            ]}
+          >
+            ✕
+          </Text>
         </Pressable>
 
         <Text
@@ -128,17 +144,53 @@ export const CelebrationModal = memo(function CelebrationModal({
           🎉
         </Text>
 
-        <Text style={styles.eyebrow}>Wonderful work</Text>
-        <Text style={styles.title}>Hooray!</Text>
-        <Text style={styles.subtitle}>
+        <Text
+          style={[
+            styles.eyebrow,
+            { color: colors.brand.accent },
+            getTextStyle('600', novaTypography.fontSize.md),
+          ]}
+        >
+          Wonderful work
+        </Text>
+        <Text
+          style={[
+            styles.title,
+            { color: colors.text.navy },
+            getTextStyle('800', novaTypography.fontSize.hero),
+          ]}
+        >
+          Hooray!
+        </Text>
+        <Text
+          style={[
+            styles.subtitle,
+            { color: colors.text.muted },
+            getTextStyle('400', 15),
+          ]}
+        >
           Great job! You popped all the balloons.
         </Text>
 
         <View
           accessibilityLabel={`Earned ${points} points`}
-          style={styles.pointsPill}
+          style={[
+            styles.pointsPill,
+            {
+              backgroundColor: colors.surface.pointsPill,
+              borderColor: colors.border.pointsPill,
+            },
+          ]}
         >
-          <Text style={styles.pointsText}>+{points} Points</Text>
+          <Text
+            style={[
+              styles.pointsText,
+              { color: colors.brand.accentDeep },
+              getTextStyle('700', novaTypography.fontSize.md),
+            ]}
+          >
+            +{points} Points
+          </Text>
         </View>
 
         <Pressable
@@ -147,17 +199,26 @@ export const CelebrationModal = memo(function CelebrationModal({
           onPress={onPlayAgain}
           style={({ pressed }) => [
             styles.playAgainButton,
+            { shadowColor: colors.shadow.primary },
             pressed && styles.pressed,
           ]}
           testID="celebration-play-again-button"
         >
           <LinearGradient
-            colors={novaGradients.celebrationButton}
+            colors={gradients.celebrationButton}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={styles.buttonGradient}
           >
-            <Text style={styles.buttonText}>Play again ↺</Text>
+            <Text
+              style={[
+                styles.buttonText,
+                { color: colors.text.inverse },
+                getTextStyle('700', novaTypography.fontSize.lg),
+              ]}
+            >
+              Play again ↺
+            </Text>
           </LinearGradient>
         </Pressable>
       </Animated.View>
@@ -169,21 +230,18 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
-    backgroundColor: novaColors.surface.modalBackdrop,
     justifyContent: 'center',
     paddingHorizontal: novaSpacing.lg,
     zIndex: 50,
   },
   card: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.white,
     borderRadius: novaRadius.xl,
     elevation: 10,
     maxWidth: 380,
     overflow: 'hidden',
     paddingHorizontal: 28,
     paddingVertical: 30,
-    shadowColor: novaColors.shadow.modal,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.2,
     shadowRadius: 24,
@@ -194,7 +252,6 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.pill,
     borderRadius: novaRadius.pill,
     height: 36,
     justifyContent: 'center',
@@ -205,7 +262,6 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   closeButtonText: {
-    color: novaColors.text.primary,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
     lineHeight: 18,
@@ -215,13 +271,11 @@ const styles = StyleSheet.create({
     marginBottom: novaSpacing.sm,
   },
   eyebrow: {
-    color: novaColors.brand.accent,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
     textAlign: 'center',
   },
   title: {
-    color: novaColors.text.navy,
     fontSize: novaTypography.fontSize.hero,
     fontWeight: '800',
     letterSpacing: -0.6,
@@ -229,15 +283,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: novaColors.text.muted,
     fontSize: 15,
     lineHeight: 22,
     marginTop: novaSpacing.sm,
     textAlign: 'center',
   },
   pointsPill: {
-    backgroundColor: novaColors.surface.pointsPill,
-    borderColor: novaColors.border.pointsPill,
     borderRadius: novaRadius.pill,
     borderWidth: 1,
     marginTop: 20,
@@ -245,7 +296,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   pointsText: {
-    color: novaColors.brand.accentDeep,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
@@ -254,7 +304,6 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginTop: 22,
     overflow: 'hidden',
-    shadowColor: novaColors.shadow.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.28,
     shadowRadius: 10,
@@ -268,7 +317,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   buttonText: {
-    color: novaColors.text.inverse,
     fontSize: novaTypography.fontSize.lg,
     fontWeight: '700',
   },

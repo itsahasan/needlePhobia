@@ -9,13 +9,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  novaColors,
-  novaGradients,
-  novaRadius,
-  novaSpacing,
-  novaTypography,
-} from '@/theme';
+import { DisplayPreferencesToggle } from '@/components/common/DisplayPreferencesToggle';
+import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 import { NovaBrand } from '../components/NovaBrand';
 import {
@@ -28,19 +23,26 @@ interface PrivacyPolicyScreenProps {
 }
 
 export function PrivacyPolicyScreen({ onBack }: PrivacyPolicyScreenProps) {
+  const { colors, gradients, getTextStyle } = useNovaTheme();
   const { width: screenWidth } = useWindowDimensions();
   const isTwoColumn = screenWidth >= 720;
 
   return (
     <LinearGradient
-      colors={novaGradients.screenBackground}
+      colors={gradients.screenBackground}
       locations={[0, 0.42, 0.72, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.gradient}
     >
-      <View pointerEvents="none" style={styles.topOrb} />
-      <View pointerEvents="none" style={styles.bottomOrb} />
+      <View
+        pointerEvents="none"
+        style={[styles.topOrb, { borderColor: colors.border.orb }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.bottomOrb, { borderColor: colors.border.orb }]}
+      />
 
       <SafeAreaView style={styles.safeArea}>
         <ScrollView
@@ -54,17 +56,26 @@ export function PrivacyPolicyScreen({ onBack }: PrivacyPolicyScreenProps) {
               onPress={onBack}
               style={({ pressed }) => [
                 styles.backButton,
+                { shadowColor: colors.shadow.primary },
                 pressed && styles.pressed,
               ]}
               testID="privacy-back-button"
             >
               <LinearGradient
-                colors={novaGradients.primaryButton}
+                colors={gradients.primaryButton}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.backButtonGradient}
               >
-                <Text style={styles.backButtonText}>← Back buddy</Text>
+                <Text
+                  style={[
+                    styles.backButtonText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', 15),
+                  ]}
+                >
+                  ← Back buddy
+                </Text>
               </LinearGradient>
             </Pressable>
 
@@ -72,19 +83,50 @@ export function PrivacyPolicyScreen({ onBack }: PrivacyPolicyScreenProps) {
               <NovaBrand />
             </View>
 
-            <View style={styles.topBarSpacer} />
+            <DisplayPreferencesToggle />
           </View>
 
           <View style={styles.header}>
-            <Text style={styles.eyebrow}>Privacy Policy</Text>
-            <Text style={styles.title}>Your privacy, made simple</Text>
-            <Text style={styles.subtitle}>
+            <Text
+              style={[
+                styles.eyebrow,
+                { color: colors.brand.accent },
+                getTextStyle('600', novaTypography.fontSize.md),
+              ]}
+            >
+              Privacy Policy
+            </Text>
+            <Text
+              style={[
+                styles.title,
+                { color: colors.text.heading },
+                getTextStyle('800', novaTypography.fontSize.title),
+              ]}
+            >
+              Your privacy, made simple
+            </Text>
+            <Text
+              style={[
+                styles.subtitle,
+                { color: colors.text.primary },
+                getTextStyle('400', 15),
+              ]}
+            >
               NOVA is a game, not a data collector. Here&apos;s what that means
               for you and your family.
             </Text>
           </View>
 
-          <View style={styles.card}>
+          <View
+            style={[
+              styles.card,
+              {
+                backgroundColor: colors.surface.white,
+                borderColor: colors.border.card,
+                shadowColor: colors.shadow.accent,
+              },
+            ]}
+          >
             <View
               style={[styles.itemsGrid, isTwoColumn && styles.itemsGridWide]}
             >
@@ -100,13 +142,38 @@ export function PrivacyPolicyScreen({ onBack }: PrivacyPolicyScreenProps) {
                   <View
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants"
-                    style={styles.numberBadge}
+                    style={[
+                      styles.numberBadge,
+                      { backgroundColor: colors.surface.pill },
+                    ]}
                   >
-                    <Text style={styles.numberText}>{item.number}</Text>
+                    <Text
+                      style={[
+                        styles.numberText,
+                        { color: colors.brand.accentStrong },
+                        getTextStyle('700', novaTypography.fontSize.sm),
+                      ]}
+                    >
+                      {item.number}
+                    </Text>
                   </View>
                   <View style={styles.itemContent}>
-                    <Text style={styles.itemTitle}>{item.title}</Text>
-                    <Text style={styles.itemDescription}>
+                    <Text
+                      style={[
+                        styles.itemTitle,
+                        { color: colors.text.heading },
+                        getTextStyle('700', 17),
+                      ]}
+                    >
+                      {item.title}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.itemDescription,
+                        { color: colors.text.primary },
+                        getTextStyle('400', novaTypography.fontSize.sm),
+                      ]}
+                    >
                       {item.description}
                     </Text>
                   </View>
@@ -122,21 +189,36 @@ export function PrivacyPolicyScreen({ onBack }: PrivacyPolicyScreenProps) {
               onPress={onBack}
               style={({ pressed }) => [
                 styles.gotItButton,
+                { shadowColor: colors.shadow.primary },
                 pressed && styles.pressed,
               ]}
               testID="privacy-got-it-button"
             >
               <LinearGradient
-                colors={novaGradients.primaryButton}
+                colors={gradients.primaryButton}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.gotItGradient}
               >
-                <Text style={styles.gotItText}>Got it, back to buddies</Text>
+                <Text
+                  style={[
+                    styles.gotItText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', novaTypography.fontSize.md),
+                  ]}
+                >
+                  Got it, back to buddies
+                </Text>
               </LinearGradient>
             </Pressable>
 
-            <Text style={styles.lastUpdated}>
+            <Text
+              style={[
+                styles.lastUpdated,
+                { color: colors.text.secondary },
+                getTextStyle('400', 13),
+              ]}
+            >
               Last updated: {PRIVACY_POLICY_LAST_UPDATED}
             </Text>
           </View>
@@ -161,7 +243,6 @@ const styles = StyleSheet.create({
     paddingTop: novaSpacing.md,
   },
   topOrb: {
-    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     height: 430,
@@ -171,7 +252,6 @@ const styles = StyleSheet.create({
     width: 430,
   },
   bottomOrb: {
-    borderColor: novaColors.border.orb,
     borderRadius: 300,
     borderWidth: 2,
     bottom: -300,
@@ -183,6 +263,8 @@ const styles = StyleSheet.create({
   topBar: {
     alignItems: 'center',
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: novaSpacing.sm,
     justifyContent: 'space-between',
     maxWidth: 1020,
     width: '100%',
@@ -191,7 +273,6 @@ const styles = StyleSheet.create({
     borderRadius: novaRadius.md,
     elevation: 3,
     overflow: 'hidden',
-    shadowColor: novaColors.shadow.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.22,
     shadowRadius: 8,
@@ -204,7 +285,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   backButtonText: {
-    color: novaColors.text.inverse,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -213,22 +293,17 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: novaSpacing.sm,
   },
-  topBarSpacer: {
-    width: 112,
-  },
   header: {
     alignItems: 'center',
     marginTop: novaSpacing.xl,
     maxWidth: 560,
   },
   eyebrow: {
-    color: novaColors.brand.accent,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '600',
     textAlign: 'center',
   },
   title: {
-    color: novaColors.text.heading,
     fontSize: novaTypography.fontSize.title,
     fontWeight: '800',
     letterSpacing: -0.7,
@@ -237,15 +312,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   subtitle: {
-    color: novaColors.text.primary,
     fontSize: 15,
     lineHeight: 22,
     marginTop: 10,
     textAlign: 'center',
   },
   card: {
-    backgroundColor: novaColors.surface.white,
-    borderColor: novaColors.border.card,
     borderRadius: novaRadius.xl,
     borderWidth: 1,
     elevation: 2,
@@ -253,7 +325,6 @@ const styles = StyleSheet.create({
     maxWidth: 880,
     paddingHorizontal: novaSpacing.lg,
     paddingVertical: 28,
-    shadowColor: novaColors.shadow.accent,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.08,
     shadowRadius: 14,
@@ -279,7 +350,6 @@ const styles = StyleSheet.create({
   },
   numberBadge: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.pill,
     borderRadius: novaRadius.pill,
     height: 30,
     justifyContent: 'center',
@@ -287,7 +357,6 @@ const styles = StyleSheet.create({
     width: 30,
   },
   numberText: {
-    color: novaColors.brand.accentStrong,
     fontSize: novaTypography.fontSize.sm,
     fontWeight: '700',
   },
@@ -295,13 +364,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itemTitle: {
-    color: novaColors.text.heading,
     fontSize: 17,
     fontWeight: '700',
     marginBottom: 4,
   },
   itemDescription: {
-    color: novaColors.text.primary,
     fontSize: novaTypography.fontSize.sm,
     lineHeight: 21,
   },
@@ -314,7 +381,6 @@ const styles = StyleSheet.create({
     borderRadius: novaRadius.md,
     elevation: 4,
     overflow: 'hidden',
-    shadowColor: novaColors.shadow.primary,
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
@@ -327,12 +393,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   gotItText: {
-    color: novaColors.text.inverse,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
   lastUpdated: {
-    color: novaColors.text.secondary,
     fontSize: 13,
     marginTop: 12,
     textAlign: 'center',

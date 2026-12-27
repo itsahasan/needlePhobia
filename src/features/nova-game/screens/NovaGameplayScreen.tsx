@@ -10,13 +10,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DisplayPreferencesToggle } from '@/components/common/DisplayPreferencesToggle';
 import { useRatingStore } from '@/store/useRatingStore';
-import { novaColors, novaRadius, novaSpacing, novaTypography } from '@/theme';
+import { novaRadius, novaSpacing, novaTypography, useNovaTheme } from '@/theme';
 
 import { NovaCameraBackground } from '../ar/NovaCameraBackground';
 import { BalloonBurst } from '../components/BalloonBurst';
 import { CelebrationModal } from '../components/CelebrationModal';
 import { FloatingBalloon } from '../components/FloatingBalloon';
+import { GameplayControlsBar } from '../components/GameplayControlsBar';
 import { RatingModal } from '../components/RatingModal';
 import { NOVA_BALLOONS } from '../constants/balloon';
 import { MISSION_BUDDIES } from '../constants/missionBuddies';
@@ -40,6 +42,7 @@ export function NovaGameplayScreen({
   onOpenRating,
   onPointsChange,
 }: NovaGameplayScreenProps) {
+  const { colors, getTextStyle } = useNovaTheme();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const isCompactLayout = screenWidth < 700 || screenWidth < screenHeight;
   const game = useNovaGameplay(points);
@@ -101,93 +104,18 @@ export function NovaGameplayScreen({
     return () => bob.stop();
   }, [buddyBob]);
 
-  const controlsContent = (
-    <View
-      style={isCompactLayout ? styles.compactControlsBar : styles.controlsPanel}
-      testID="gameplay-controls-panel"
-    >
-      <View
-        style={isCompactLayout ? styles.compactStatusRow : styles.statusStack}
-      >
-        <Text style={styles.gameInstructions}>
-          Blow to lift | tilt to steer
-        </Text>
-        {game.status === 'active' ? (
-          <Text style={styles.inputStatus}>
-            {game.detection.isBlowing
-              ? 'Blowing detected! Keep steering.'
-              : 'Listening on this device'}
-          </Text>
-        ) : null}
-        {game.message ? (
-          <Text accessibilityRole="alert" style={styles.inputStatus}>
-            {game.message}
-          </Text>
-        ) : null}
-      </View>
-
-      <View
-        style={
-          isCompactLayout ? styles.compactActionsRow : styles.wideActionsColumn
-        }
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Restart game"
-          onPress={handlePlayAgain}
-          style={({ pressed }) => [
-            styles.actionButton,
-            isCompactLayout && styles.compactActionButton,
-            pressed && styles.pressed,
-          ]}
-          testID="restart-game-button"
-        >
-          <Text style={styles.actionButtonText}>↺ Restart</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Rate NOVA"
-          onPress={handleOpenRating}
-          style={({ pressed }) => [
-            styles.actionButton,
-            isCompactLayout && styles.compactActionButton,
-            pressed && styles.pressed,
-          ]}
-          testID="rating-button"
-        >
-          <Text style={styles.actionButtonText}>☆ Rating</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: game.status === 'requesting' }}
-          disabled={game.status === 'requesting'}
-          onPress={
-            isMissionComplete
-              ? handlePlayAgain
-              : game.status === 'active'
-                ? game.stop
-                : game.start
-          }
-          style={({ pressed }) => [
-            styles.micButton,
-            isCompactLayout && styles.compactMicButton,
-            game.status === 'active' && styles.micButtonActive,
-            pressed && styles.pressed,
-          ]}
-          testID="blow-controls-button"
-        >
-          <Text style={styles.micButtonText}>
-            {isMissionComplete
-              ? 'Play again'
-              : game.status === 'requesting'
-                ? 'Starting…'
-                : game.status === 'active'
-                  ? 'Pause'
-                  : 'Start'}
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+  const controlsBar = (
+    <GameplayControlsBar
+      isCompactLayout={isCompactLayout}
+      isMissionComplete={isMissionComplete}
+      status={game.status}
+      isBlowing={game.detection.isBlowing}
+      message={game.message}
+      onStart={game.start}
+      onStop={game.stop}
+      onRestart={handlePlayAgain}
+      onOpenRating={handleOpenRating}
+    />
   );
 
   return (
@@ -211,18 +139,55 @@ export function NovaGameplayScreen({
                 onPress={onChangeBuddy}
                 style={({ pressed }) => [
                   styles.changeBuddyButton,
+                  { backgroundColor: colors.brand.primary },
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.changeBuddyText}>← Change buddy</Text>
+                <Text
+                  style={[
+                    styles.changeBuddyText,
+                    { color: colors.text.inverse },
+                    getTextStyle('700', 17),
+                  ]}
+                >
+                  ← Change buddy
+                </Text>
               </Pressable>
 
-              <View
-                accessibilityLabel={`${game.score} points`}
-                style={styles.pointsPanel}
-              >
-                <Text style={styles.star}>★</Text>
-                <Text style={styles.pointsText}>{game.score} Points</Text>
+              <View style={styles.topRightHud}>
+                <DisplayPreferencesToggle />
+
+                <View
+                  accessibilityLabel={`${game.score} points`}
+                  style={[
+                    styles.pointsPanel,
+                    {
+                      backgroundColor: colors.surface.hudPanel,
+                      borderColor: colors.border.hudPanel,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.star,
+                      {
+                        backgroundColor: colors.brand.star,
+                        color: colors.text.inverse,
+                      },
+                    ]}
+                  >
+                    ★
+                  </Text>
+                  <Text
+                    style={[
+                      styles.pointsText,
+                      { color: colors.text.score },
+                      getTextStyle('700', novaTypography.fontSize.md),
+                    ]}
+                  >
+                    {game.score} Points
+                  </Text>
+                </View>
               </View>
 
               {NOVA_BALLOONS.filter((balloon) =>
@@ -235,6 +200,8 @@ export function NovaGameplayScreen({
                 style={[
                   styles.buddyBadge,
                   {
+                    backgroundColor: colors.surface.buddyBadge,
+                    borderColor: colors.border.buddyBadge,
                     left: `${game.buddy.x * 100}%`,
                     marginLeft: -58,
                     marginTop: -58,
@@ -270,9 +237,9 @@ export function NovaGameplayScreen({
                   onComplete={game.removeBurst}
                 />
               ))}
-              {!isCompactLayout ? controlsContent : null}
+              {!isCompactLayout ? controlsBar : null}
             </View>
-            {isCompactLayout ? controlsContent : null}
+            {isCompactLayout ? controlsBar : null}
             <CelebrationModal
               visible={isMissionComplete && !isCelebrationDismissed}
               points={game.score}
@@ -303,7 +270,6 @@ const styles = StyleSheet.create({
   },
   changeBuddyButton: {
     alignItems: 'center',
-    backgroundColor: novaColors.brand.primary,
     borderRadius: 11,
     elevation: 3,
     justifyContent: 'center',
@@ -311,34 +277,33 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: 17,
     position: 'absolute',
-    top: '5%',
+    top: '4%',
     zIndex: 20,
   },
   changeBuddyText: {
-    color: novaColors.text.inverse,
     fontSize: 17,
     fontWeight: '700',
   },
+  topRightHud: {
+    alignItems: 'flex-end',
+    gap: novaSpacing.sm,
+    position: 'absolute',
+    right: '5%',
+    top: '4%',
+    zIndex: 25,
+  },
   pointsPanel: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.hudPanel,
-    borderColor: novaColors.surface.white,
     borderRadius: novaRadius.md,
     borderWidth: 1,
     flexDirection: 'row',
     gap: novaSpacing.sm,
     paddingHorizontal: 12,
     paddingVertical: novaSpacing.sm,
-    position: 'absolute',
-    right: '5%',
-    top: '5%',
-    zIndex: 20,
   },
   star: {
     alignItems: 'center',
-    backgroundColor: novaColors.brand.star,
     borderRadius: 20,
-    color: novaColors.text.inverse,
     fontSize: 17,
     height: 32,
     lineHeight: 32,
@@ -347,14 +312,11 @@ const styles = StyleSheet.create({
     width: 32,
   },
   pointsText: {
-    color: novaColors.text.score,
     fontSize: novaTypography.fontSize.md,
     fontWeight: '700',
   },
   buddyBadge: {
     alignItems: 'center',
-    backgroundColor: novaColors.surface.buddyBadge,
-    borderColor: novaColors.border.buddyBadge,
     borderRadius: 64,
     borderWidth: 3,
     height: 116,
@@ -362,116 +324,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'absolute',
     width: 116,
-  },
-  controlsPanel: {
-    alignItems: 'flex-end',
-    bottom: novaSpacing.md,
-    maxWidth: 180,
-    right: 14,
-    position: 'absolute',
-    zIndex: 30,
-  },
-  compactControlsBar: {
-    alignItems: 'center',
-    gap: novaSpacing.sm,
-    paddingBottom: 10,
-    paddingHorizontal: 14,
-    paddingTop: novaSpacing.sm,
-    width: '100%',
-    zIndex: 30,
-  },
-  statusStack: {
-    alignItems: 'flex-end',
-    marginBottom: novaSpacing.sm,
-  },
-  compactStatusRow: {
-    alignItems: 'center',
-    gap: novaSpacing.xs,
-    width: '100%',
-  },
-  wideActionsColumn: {
-    alignItems: 'flex-end',
-    gap: 10,
-    width: 132,
-  },
-  compactActionsRow: {
-    flexDirection: 'row',
-    gap: novaSpacing.sm,
-    width: '100%',
-  },
-  actionButton: {
-    alignItems: 'center',
-    backgroundColor: novaColors.brand.primary,
-    borderBottomColor: novaColors.shadow.primary,
-    borderBottomWidth: 3,
-    borderRadius: 11,
-    elevation: 4,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: novaSpacing.md,
-    shadowColor: novaColors.shadow.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.24,
-    shadowRadius: 8,
-    width: '100%',
-  },
-  compactActionButton: {
-    flex: 1,
-    paddingHorizontal: novaSpacing.sm,
-    width: undefined,
-  },
-  actionButtonText: {
-    color: novaColors.text.inverse,
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  gameInstructions: {
-    backgroundColor: novaColors.surface.hudChip,
-    borderRadius: novaRadius.sm,
-    color: novaColors.text.hud,
-    fontSize: novaTypography.fontSize.xs,
-    fontWeight: '700',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  micButton: {
-    alignItems: 'center',
-    backgroundColor: novaColors.brand.primary,
-    borderRadius: novaRadius.lg,
-    elevation: 3,
-    justifyContent: 'center',
-    minHeight: 44,
-    minWidth: 104,
-    paddingHorizontal: novaSpacing.md,
-  },
-  compactMicButton: {
-    borderBottomColor: novaColors.shadow.primary,
-    borderBottomWidth: 3,
-    borderRadius: 11,
-    flex: 1,
-    minWidth: 0,
-    paddingHorizontal: novaSpacing.sm,
-  },
-  micButtonActive: {
-    backgroundColor: novaColors.brand.danger,
-    borderBottomColor: novaColors.brand.danger,
-  },
-  micButtonText: {
-    color: novaColors.text.inverse,
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  inputStatus: {
-    backgroundColor: novaColors.surface.hudPanel,
-    borderRadius: novaRadius.sm,
-    color: novaColors.text.secondary,
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 4,
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    textAlign: 'center',
   },
   buddyImage: {
     height: 86,

@@ -1,6 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { MissionBuddySelectionScreen } from '../../src/features/nova-game/screens/MissionBuddySelectionScreen';
+import { useDisplayPreferencesStore } from '../../src/store/useDisplayPreferencesStore';
+import { novaDarkColors } from '../../src/theme';
 
 jest.mock('react-native-safe-area-context', () => {
   const { View } =
@@ -9,6 +12,10 @@ jest.mock('react-native-safe-area-context', () => {
 });
 
 describe('MissionBuddySelectionScreen', () => {
+  beforeEach(() => {
+    useDisplayPreferencesStore.getState().resetPreferences();
+  });
+
   it('keeps Continue disabled until a buddy is chosen, then forwards the buddy id', async () => {
     const onContinue = jest.fn();
     const { getByTestId, getByText } = await render(
@@ -43,5 +50,20 @@ describe('MissionBuddySelectionScreen', () => {
 
     await fireEvent.press(getByTestId('privacy-policy-link'));
     expect(onOpenPrivacyPolicy).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports switching Dark mode and Bold text from the top corner', async () => {
+    const { getByTestId, getByText } = await render(
+      <MissionBuddySelectionScreen onContinue={jest.fn()} />,
+    );
+
+    await fireEvent.press(getByTestId('dark-mode-toggle'));
+    await fireEvent.press(getByTestId('bold-text-toggle'));
+
+    const headingStyle = StyleSheet.flatten(
+      getByText('Choose your mission buddy').props.style,
+    );
+    expect(headingStyle.color).toBe(novaDarkColors.text.heading);
+    expect(headingStyle.fontWeight).toBe('900');
   });
 });

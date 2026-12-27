@@ -109,18 +109,17 @@ needlePhobia_ar/
 │   │   ├── _layout.tsx               # Root stack, splash screen, fonts & theme
 │   │   ├── +not-found.tsx            # Fallback 404 route
 │   │   └── (tabs)/                   # Full-screen NOVA tab route
-│   ├── components/common/            # Shared themed primitives
-│   ├── constants/                    # App-wide color constants
-│   ├── hooks/                        # Shared platform/color-scheme hooks
+│   ├── hooks/                        # Shared platform color-scheme hook
+│   ├── store/                        # Volatile Zustand stores (anonymous session ratings)
 │   ├── theme/                        # Centralized Figma design tokens (colors, gradients, spacing, radii)
 │   └── features/nova-game/           # Main NOVA Game feature module
 │       ├── ar/                       # Rear camera backdrop + fallback wrapper
 │       ├── blowing/                  # On-device BlowDetector service & useBlowControls hook
-│       ├── components/               # FloatingBalloon, BalloonBurst, CelebrationModal, MissionBuddyCard, NovaBrand
-│       ├── constants/                # Balloon field config & mission buddy definitions
+│       ├── components/               # FloatingBalloon, BalloonBurst, CelebrationModal, GameplayControlsBar, RatingModal, MissionBuddyCard, NovaBrand
+│       ├── constants/                # Balloon field config, mission buddies & privacy policy content
 │       ├── hooks/                    # useNovaGameplay 60fps loop, collisions & scoring
 │       ├── physics/                  # Pure movement, bounce & collision math (novaPhysics.ts)
-│       ├── screens/                  # MissionBuddySelectionScreen & NovaGameplayScreen
+│       ├── screens/                  # MissionBuddySelectionScreen, NovaGameplayScreen & PrivacyPolicyScreen
 │       ├── types/                    # TypeScript interfaces
 │       └── utils/                    # Color & helper utilities
 └── tests/
